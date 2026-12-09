@@ -72,6 +72,7 @@ function panelProfile(c) {
         <dt>${t('f.areas')}</dt><dd>${esc(areaText(c.areas))}</dd>
         <dt>${t('f.budget')}</dt><dd>${money(c.budget)}</dd>
         <dt>${t('f.owner')}</dt><dd>${esc(userName(c.ownerId))}</dd>
+        <dt>${t('cf.title')}</dt><dd>${consentBadge(c)}<div class="small muted">${esc(emailEligibility(c).reason)}</div></dd>
         <dt>${t('f.lastContact')}</dt><dd>${esc(agoText(lastContactDate(c)))}</dd>
         <dt>${t('f.created')}</dt><dd>${formatDate(isoToDateStr(c.createdAt))}</dd>
       </dl>

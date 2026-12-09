@@ -189,6 +189,7 @@ function openContactForm(id) {
           <label class="field">${t('f.followUp')}<input name="nextFollowUp" type="date" value="${esc(v.nextFollowUp || '')}"></label>
           <label class="field">${t('f.owner')}<select name="ownerId">${AGENTS.map(u => `<option value="${u.id}" ${u.id === (v.ownerId || (currentRole() === 'Agent' ? currentUserId() : AGENTS[0].id)) ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select></label>
           <label class="field full">${t('f.notes')}<textarea name="notes" placeholder="${esc(t('ph.notes'))}">${esc(v.notes || '')}</textarea></label>
+          ${consentFormFields(v)}   <!-- marketing consent (CASL), see marketing.js -->
           ${c ? '' : `
           <div class="field full">
             <label class="inline-check"><input type="checkbox" name="createDeal" checked> ${t('form.createDeal')}</label>
@@ -220,7 +221,8 @@ on('submit', 'save-contact', async form => {
     name: (fd.get('name') || '').trim(), phone: (fd.get('phone') || '').trim(), email: (fd.get('email') || '').trim(),
     type: fd.get('type'), budget: Number(fd.get('budget')) || 0, language: fd.get('language'), source: fd.get('source'),
     areas: fd.getAll('areas'), tags: parseTags(fd.get('tags') || ''), nextFollowUp: fd.get('nextFollowUp') || '', ownerId: fd.get('ownerId'),
-    notes: (fd.get('notes') || '').trim()
+    notes: (fd.get('notes') || '').trim(),
+    ...readConsentFields(fd)
   };
   if (!data.name) { showToast(t('toast.needName')); form.elements.name.focus(); return; }
   if (data.email && !form.elements.email.checkValidity()) { showToast(t('toast.badEmail')); return; }

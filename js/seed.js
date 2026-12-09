@@ -136,3 +136,54 @@ const SEED = {
     ];
   }
 };
+
+/* ---------------------------------------------------------------------
+   Marketing consent for the sample contacts (Canada's anti-spam law, CASL):
+   a mix of express consent, implied consent (one of them expired), no
+   consent and one unsubscribe — so the bulk-email screen has something
+   to show. [status, method, days ago]
+   --------------------------------------------------------------------- */
+const SEED_CONSENT = {
+  c1: ['Express', 'Signed form', 60],          c2: ['Express', 'Website form', 75],
+  c3: ['Implied', 'Inquiry', 100],             c4: ['Express', 'Verbal (recorded)', 95],
+  c5: ['Express', 'WeChat message', 55],       c6: ['Implied', 'Past transaction', 30],
+  c7: ['Implied', 'Inquiry', 220],             c8: ['None', '', null],
+  c9: ['Express', 'Signed form', 45],          c10: ['Unsubscribed', 'Unsubscribe link', 20],
+  c11: ['Implied', 'Inquiry', 30],             c12: ['None', '', null],
+  c13: ['Express', 'Open house sign-in', 25],  c14: ['Express', 'Open house sign-in', 15],
+  c15: ['Express', 'WeChat message', 50]
+};
+function seedConsent(id) {
+  const [consentStatus, consentMethod, daysAgo] = SEED_CONSENT[id] || ['None', '', null];
+  return { consentStatus, consentMethod, consentDate: daysAgo === null ? '' : addDays(-daysAgo) };
+}
+const _seedContactsBase = SEED.contacts;
+SEED.contacts = () => _seedContactsBase().map(c => ({ ...c, ...seedConsent(c.id) }));
+
+/* Three bilingual email templates. {{variables}} are filled in per client. */
+SEED.templates = () => [
+  {
+    id: 'tpl-listing', needsListing: true,
+    name_en: 'New listing alert', name_zh: '新房源通知',
+    subject_en: 'New listing in {{area}}: {{listing}}',
+    body_en: 'Hi {{name}},\n\nA new {{listingType}} just came up in {{area}} that fits what you are looking for:\n\n{{listing}} — {{price}}\n{{facts}}\n\nWould you like to see it this week? Just reply and I will book a showing.\n\n{{agent}}',
+    subject_zh: '{{area}}新房源：{{listing}}',
+    body_zh: '{{name}}您好，\n\n{{area}}刚上了一套{{listingType}}，挺符合您的要求：\n\n{{listing}} — {{price}}\n{{facts}}\n\n这周想去看看吗？直接回复我，我帮您约时间。\n\n{{agent}}'
+  },
+  {
+    id: 'tpl-holiday', needsListing: false,
+    name_en: 'Holiday greeting', name_zh: '节日问候',
+    subject_en: 'Happy holidays from {{agent}}',
+    body_en: 'Hi {{name}},\n\nWishing you and your family a warm and happy holiday season. Thank you for your trust this year. If there is anything I can help with in {{area}} or anywhere else, I am always here.\n\nBest wishes,\n{{agent}}',
+    subject_zh: '{{agent}} 祝您节日快乐',
+    body_zh: '{{name}}您好，\n\n祝您和家人节日快乐、新年顺利！谢谢您这一年的信任。不管是{{area}}还是其他地区的房产问题，随时可以找我。\n\n{{agent}} 敬上'
+  },
+  {
+    id: 'tpl-showing', needsListing: true,
+    name_en: 'Showing follow-up', name_zh: '看房后跟进',
+    subject_en: 'Thanks for viewing {{listing}}',
+    body_en: 'Hi {{name}},\n\nThanks for coming to see {{listing}}. What did you think? If you would like a second look, more details, or similar homes in {{area}}, just let me know.\n\n{{agent}}',
+    subject_zh: '谢谢您来看 {{listing}}',
+    body_zh: '{{name}}您好，\n\n谢谢您来看 {{listing}}，您觉得怎么样？如果想再看一次、了解更多细节，或者看看{{area}}类似的房子，告诉我就行。\n\n{{agent}}'
+  }
+];

@@ -26,6 +26,7 @@ const NAV_ITEMS = [
   { route: 'pipeline', label: 'nav.pipeline', bottom: true },
   { route: 'tasks', label: 'nav.tasks', bottom: true },
   { route: 'listings', label: 'nav.listings' },
+  { route: 'marketing', label: 'nav.marketing' },
   { route: 'settings', label: 'nav.settings' }
 ];
 // Optional small number next to a nav item (e.g. overdue tasks); filled via NAV_BADGES

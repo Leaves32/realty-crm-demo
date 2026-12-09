@@ -37,6 +37,8 @@ function t(key, vars) {
   return s;
 }
 function label(value) { return lang === 'zh' ? (LABELS_ZH[value] || value) : value; }
+// Run fn with a different language, e.g. to write an email in the CLIENT's language
+function inLang(lng, fn) { const prev = lang; lang = lng; try { return fn(); } finally { lang = prev; } }
 function locale() { return lang === 'zh' ? 'zh-CN' : 'en-CA'; }
 
 // Fixed text written in the HTML carries data-i18n="key" (text) or
@@ -73,6 +75,7 @@ addStrings({
   'nav.tasks': ['Tasks', '任务'],
   'nav.mine': ['My clients', '我的客户'],
   'nav.listings': ['Listings', '房源'],
+  'nav.marketing': ['Marketing', '营销邮件'],
   'nav.settings': ['Settings', '设置'],
   'nav.more': ['More', '更多'],
 

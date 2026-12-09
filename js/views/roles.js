@@ -151,6 +151,7 @@ const Audit = {
     if (store === 'deals') return `${c ? c.name : ''} · ${dealName(r)}`;
     if (store === 'activities') return `${r.type} · ${c ? c.name : ''}`;
     if (store === 'tasks') return r.title;
+    if (store === 'templates') return r.name_en || r.name_zh;
     return r.name || r.address || r.title || r.id;
   },
 
@@ -196,7 +197,9 @@ function auditFieldName(field) {
   const key = { name: 'f.name', phone: 'f.phone', email: 'f.email', type: 'f.type', budget: 'f.budget', areas: 'f.areas',
     language: 'f.language', source: 'f.source', tags: 'f.tags', nextFollowUp: 'f.followUp', notes: 'f.notes', ownerId: 'f.owner',
     stage: 'f.stage', value: 'deal.value', agentId: 'f.agent', commission: 'f.commission', title: 'tasks.f.title',
-    due: 'tasks.f.due', priority: 'tasks.f.priority', assigneeId: 'tasks.f.assignee', done: 'tasks.done' }[field];
+    due: 'tasks.f.due', priority: 'tasks.f.priority', assigneeId: 'tasks.f.assignee', done: 'tasks.done',
+    consentStatus: 'cf.title', consentDate: 'cf.date', consentMethod: 'cf.method', address: 'lf.address', price: 'lf.price',
+    status: 'lf.status', recipients: 'mkt.colClient', subject_en: 'tpl.subjectEn', subject_zh: 'tpl.subjectZh', body_en: 'tpl.bodyEn', body_zh: 'tpl.bodyZh' }[field];
   return key ? t(key) : field;
 }
 
