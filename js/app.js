@@ -25,6 +25,7 @@ const NAV_ITEMS = [
   { route: 'mine', label: 'nav.mine', icon: 'mine' },
   { route: 'pipeline', label: 'nav.pipeline', bottom: true },
   { route: 'tasks', label: 'nav.tasks', bottom: true },
+  { route: 'listings', label: 'nav.listings' },
   { route: 'settings', label: 'nav.settings' }
 ];
 // Optional small number next to a nav item (e.g. overdue tasks); filled via NAV_BADGES
@@ -64,7 +65,7 @@ addStrings({
   'search.more': ['See all matching contacts →', '查看所有匹配的客户 →']
 });
 // Other stages can add result groups: fn(q) -> { title, items: [{href, html}] }
-const SEARCH_PROVIDERS = [searchContacts, searchActivities];
+const SEARCH_PROVIDERS = [searchContacts, searchActivities, ...EXTRA_SEARCH_PROVIDERS];
 
 function searchContacts(q) {
   const ql = q.toLowerCase(), qd = digits(q);

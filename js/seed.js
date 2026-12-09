@@ -116,5 +116,23 @@ const SEED = {
       k('t9', 'Update mortgage pre-approval letter in file', 'c5', 'd5', -4, 'Medium', 'u3', true),
       k('t10', 'Print open house sign-in sheets', 'c9', 'd7', -3, 'Low', 'u3', true)
     ];
+  },
+
+  // 8 FICTIONAL listings — made-up street names, not real properties.
+  listings: () => {
+    const l = (id, address, area, type, price, beds, baths, sqft, status, listedDaysAgo, notes, sellerContactId = '') => ({
+      id, address, area, type, price, beds, baths, sqft, status, notes, sellerContactId,
+      listedAt: addDays(-listedDaysAgo), soldAt: status === 'Sold' ? addDays(-5) : '', createdAt: daysAgoISO(listedDaysAgo)
+    });
+    return [
+      l('L1', '1208 – 4890 Maplewood Crest', 'Burnaby', 'Condo', 829000, 2, 2, 860, 'Active', 6, '近 Metrotown 和 SkyTrain，带一个车位和储物间。'),
+      l('L2', '17 – 7350 Willowbrook Lane', 'Burnaby', 'Townhouse', 1120000, 3, 3, 1420, 'Sold', 40, 'Sold over asking after 9 days.'),
+      l('L3', '42 – 9100 Lotus Garden Way', 'Richmond', 'Townhouse', 1280000, 3, 3, 1510, 'Active', 12, '学区好，步行到中文超市；适合自住或出租。'),
+      l('L4', '6621 Cedar Hollow Drive', 'Burnaby', 'House', 1880000, 4, 3, 2380, 'Active', 9, 'Bright family home, large back yard, 2-bed suite downstairs.'),
+      l('L5', '23 – 1585 Silverpine Court', 'Coquitlam', 'Townhouse', 1098000, 3, 2, 1380, 'Active', 4, '近 Evergreen Line，新装修厨房。'),
+      l('L6', '2840 Harbourview Ridge', 'West Vancouver', 'House', 3580000, 5, 4, 3900, 'Active', 30, 'Our listing — ocean view, quiet street.', 'c4'),
+      l('L7', '1974 Fernhill Street', 'Vancouver East', 'House', 2050000, 4, 3, 2150, 'Active', 15, 'Investor-friendly: legal suite with a tenant in place.'),
+      l('L8', '3301 – 1088 Seawall Terrace', 'Vancouver West', 'Condo', 3100000, 3, 3, 1650, 'Active', 8, '高层海景，两个车位，适合换大房的家庭。')
+    ];
   }
 };

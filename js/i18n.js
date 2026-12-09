@@ -72,6 +72,7 @@ addStrings({
   'nav.pipeline': ['Pipeline', '交易进度'],
   'nav.tasks': ['Tasks', '任务'],
   'nav.mine': ['My clients', '我的客户'],
+  'nav.listings': ['Listings', '房源'],
   'nav.settings': ['Settings', '设置'],
   'nav.more': ['More', '更多'],
 

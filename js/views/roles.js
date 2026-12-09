@@ -63,7 +63,7 @@ AFTER_RENDER.push(renderRoleButton);
 
 function roleMatrix() {
   const rows = [['perm.contact.edit', true, true], ['perm.activity', true, true], ['perm.tasks', true, true],
-    ...['contact.delete', 'deal.delete', 'deal.commission', 'audit.view'].map(p => ['perm.' + p, PERMISSIONS.Agent[p], PERMISSIONS.Assistant[p]])];
+    ...Object.keys(PERMISSIONS.Agent).map(p => ['perm.' + p, PERMISSIONS.Agent[p], PERMISSIONS.Assistant[p]])];
   const mark = ok => ok ? '<span style="color:var(--green);font-weight:700">✓</span>' : '<span style="color:var(--red)">✕</span>';
   return `
     <table class="small"><thead><tr><th></th><th>${label('Agent')}</th><th>${label('Assistant')}</th></tr></thead>

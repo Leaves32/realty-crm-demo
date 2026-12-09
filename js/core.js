@@ -135,7 +135,7 @@ function agoText(dateStr) {
    small). Screens read from `state` synchronously; every change goes
    through saveRecord / deleteRecord, which write to IndexedDB first and
    then update `state`. */
-const state = { contacts: [], deals: [], activities: [], tasks: [], audit: [] };
+const state = { contacts: [], deals: [], activities: [], tasks: [], audit: [], listings: [] };
 
 // Functions to run once after the data has loaded (e.g. start the reminder timer)
 const AFTER_LOAD = [];
@@ -143,6 +143,8 @@ const AFTER_LOAD = [];
 const NAV_BADGES = {};
 // Functions to run after every screen redraw (e.g. the role button in the top bar)
 const AFTER_RENDER = [];
+// Extra groups for the global search box (each: query -> { title, items })
+const EXTRA_SEARCH_PROVIDERS = [];
 
 async function saveRecord(store, record, opts = {}) {
   const isNew = !state[store].some(x => x.id === record.id);

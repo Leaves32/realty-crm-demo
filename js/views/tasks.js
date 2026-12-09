@@ -316,4 +316,13 @@ AFTER_LOAD.push(() => {
   setInterval(() => Reminders.check(), 60 * 1000);   // look again every minute
 });
 
+EXTRA_SEARCH_PROVIDERS.push(q => {
+  const ql = q.toLowerCase();
+  const items = state.tasks.filter(x => (x.title + ' ' + (x.notes || '')).toLowerCase().includes(ql)).slice(0, 4).map(x => {
+    const c = x.contactId ? getContact(x.contactId) : null;
+    return { href: c ? '#/contacts/' + c.id : '#/tasks', html: `☑️ ${highlight(x.title, q)}<div class="sr-sub">${c ? esc(c.name) + ' · ' : ''}${x.done ? '✓' : esc(dueText(x.due) || '')}</div>` };
+  });
+  return { title: t('tasks.title'), items };
+});
+
 addRoute('tasks', { render: renderTasksPage });
