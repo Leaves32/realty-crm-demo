@@ -76,6 +76,8 @@ addStrings({
   'nav.mine': ['My clients', '我的客户'],
   'nav.listings': ['Listings', '房源'],
   'nav.marketing': ['Marketing', '营销邮件'],
+  'nav.reports': ['Reports', '报表'],
+  'nav.import': ['Import CSV', '导入 CSV'],
   'nav.settings': ['Settings', '设置'],
   'nav.more': ['More', '更多'],
 

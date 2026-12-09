@@ -1,0 +1,9 @@
+Name,Phone,Email,Type,Budget,Preferred areas,Language,Source,Tags,Notes,WeChat ID
+Nora Fang 方诺,604-555-0116,nora.fang@example.com,买家,"$1,050,000",Burnaby; Coquitlam,中文,微信,"First-time buyer, Needs Chinese","Met at a seminar. 想买两房公寓，最好靠近 SkyTrain。",nora_demo
+Tom Becker,(604) 555-0117,tom.becker@example.com,Investor,1.6M,Surrey,English,Website,Investor,"Looking for a rental townhouse with a suite.",
+Wendy Luo 罗雯,604-555-0118,wendy.luo@example,Seller,2200000,Richmond,中文,Referral,,"Email looks wrong — please check. 想卖列治文独立屋。",wendy_demo
+Kevin Wang 王凯文,6045550101,,Buyer,,Burnaby,中文,WeChat,VIP,"Second phone call from the open house: prefers south-facing units.",
+,604-555-0119,no.name@example.com,Buyer,800000,Surrey,English,Website,,"This row has no name, so it cannot be imported.",
+Linda C.,604-555-0199,LINDA.CHEN@example.com,买家,,Richmond,中文,网站,School district,"Also asked about Richmond school catchments.",
+Peter Chan 陈柏,604-555-0120,peter.chan@example.com,Buyer,900000,North Vancouver,English,Open House,,"Signed in at the open house.",
+Peter Chan,604 555 0120,,Buyer,,,English,Open House,,"Same person entered twice by mistake.",

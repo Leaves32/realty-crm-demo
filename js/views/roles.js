@@ -199,7 +199,7 @@ function auditFieldName(field) {
     stage: 'f.stage', value: 'deal.value', agentId: 'f.agent', commission: 'f.commission', title: 'tasks.f.title',
     due: 'tasks.f.due', priority: 'tasks.f.priority', assigneeId: 'tasks.f.assignee', done: 'tasks.done',
     consentStatus: 'cf.title', consentDate: 'cf.date', consentMethod: 'cf.method', address: 'lf.address', price: 'lf.price',
-    status: 'lf.status', recipients: 'mkt.colClient', subject_en: 'tpl.subjectEn', subject_zh: 'tpl.subjectZh', body_en: 'tpl.bodyEn', body_zh: 'tpl.bodyZh' }[field];
+    status: 'lf.status', recipients: 'mkt.colClient', created: 'imp.st.new', merged: 'imp.act.merge', subject_en: 'tpl.subjectEn', subject_zh: 'tpl.subjectZh', body_en: 'tpl.bodyEn', body_zh: 'tpl.bodyZh' }[field];
   return key ? t(key) : field;
 }
 

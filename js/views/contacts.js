@@ -92,6 +92,7 @@ function renderContactsPage() {
       </div>
       <div class="page-actions">
         <div class="segmented"><button class="${f.scope === 'all' ? 'on' : ''}" data-action="go" data-href="#/contacts">${t('mine.all')}</button><button class="${f.scope === 'mine' ? 'on' : ''}" data-action="go" data-href="#/mine">${t('nav.mine')}</button></div>
+        <a class="btn" href="#/import">⬆ ${t('nav.import')}</a>
         <button class="btn" data-action="export-csv">${t('contacts.export')}</button>
         <button class="btn primary" data-action="new-contact">${t('contacts.new')}</button>
       </div>

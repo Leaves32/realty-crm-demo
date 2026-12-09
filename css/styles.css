@@ -334,6 +334,28 @@ button.row-item { border-top: 1px solid var(--line); border-right: 1px solid var
 .email-foot { border-top: 1px dashed var(--line-strong); padding: 10px 12px; font-size: 11.5px; color: var(--muted); white-space: pre-wrap; background: #fafbfc; }
 .filters .field { min-width: 200px; }
 
+/* ---------- Reports (charts) ---------- */
+.viz { --series-1: #257de0; }            /* one series = one colour (validated: contrast >= 3:1 on white) */
+button.card.stat { text-align: left; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line); }
+button.card.stat:hover, a.card.stat:hover { border-color: var(--line-strong); box-shadow: 0 4px 14px rgba(16,24,40,.08); }
+.hbars { display: grid; gap: 2px; }
+.hbar-row { display: grid; grid-template-columns: minmax(90px, 130px) 1fr auto; gap: 10px; align-items: center; padding: 6px 6px;
+  border: 0; background: none; font: inherit; color: inherit; text-align: left; border-radius: 6px; cursor: pointer; }
+.hbar-row:hover, .hbar-row:focus-visible { background: var(--primary-soft); }
+.hbar-label { font-size: 13px; }
+.hbar-track { height: 16px; display: block; }
+.hbar-fill { display: block; height: 100%; background: var(--series-1); border-radius: 0 4px 4px 0; }
+.hbar-value { font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; min-width: 70px; text-align: right; }
+.viz-svg { width: 100%; height: auto; display: block; }
+.viz-svg .col { cursor: pointer; outline: none; }
+.viz-svg .col:hover rect, .viz-svg .col:focus rect { fill: var(--primary-soft); }
+.viz-axis { font-size: 11px; fill: var(--muted); }
+.viz-value { font-size: 12px; font-weight: 600; fill: var(--ink); }
+.viz-tip { position: fixed; z-index: 60; pointer-events: none; background: #1b2330; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 6px; max-width: 280px; }
+.viz-table { margin-top: 10px; font-size: 12.5px; }
+.viz-table summary { cursor: pointer; color: var(--muted); }
+.viz-table table { margin-top: 6px; }
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
