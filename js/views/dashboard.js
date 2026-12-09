@@ -21,16 +21,32 @@ addStrings({
   'empty.overdue': ['Nothing overdue — nice work! 🎉', '没有逾期的事项，做得好！🎉'],
   'empty.today': ['Nothing due today.', '今天没有要做的事。'],
   'empty.upcoming': ['Nothing scheduled this week.', '这周没有安排。'],
-  'empty.recent': ['No activity yet.', '还没有沟通记录。']
+  'empty.recent': ['No activity yet.', '还没有沟通记录。'],
+  'dash.stale': ['Not contacted in {n}+ days', '超过 {n} 天没联系的客户'],
+  'dash.lastContact': ['Last contact: {date}', '上次联系：{date}'],
+  'dash.daysSilent': ['{n} days', '{n} 天'],
+  'empty.stale': ['Everyone has been contacted recently.', '所有客户最近都联系过。']
 });
 
 /* An "agenda item" is anything with a due date that needs doing.
-   For now that is each contact's next follow-up; Stage 2 adds tasks. */
-function agendaItems() {
-  return state.contacts.filter(c => c.nextFollowUp).map(c => ({
+   Each source returns a list of items; tasks.js adds the task source. */
+const AGENDA_SOURCES = [
+  () => state.contacts.filter(c => c.nextFollowUp).map(c => ({
     kind: 'followUp', due: c.nextFollowUp, contact: c,
     title: t('dash.followUp'), href: '#/contacts/' + c.id
-  }));
+  }))
+];
+function agendaItems() { return AGENDA_SOURCES.flatMap(source => source()); }
+
+/* Contacts nobody has talked to for more than STALE_DAYS days — the
+   people a busy team forgets. Based on the newest activity logged. */
+const STALE_DAYS = 14;
+function staleContacts() {
+  const today = todayStr();
+  return state.contacts.map(c => {
+    const last = lastContactDate(c) || isoToDateStr(c.createdAt);
+    return { c, last, days: last ? daysBetween(last, today) : 999 };
+  }).filter(x => x.days > STALE_DAYS).sort((a, b) => b.days - a.days);
 }
 
 function renderDashboard() {
@@ -41,6 +57,7 @@ function renderDashboard() {
   const upcoming = items.filter(i => dueStatus(i.due) === 'upcoming' && daysBetween(today, i.due) <= 7);
   const openDeals = state.deals.filter(d => d.stage !== 'Completed');
   const recent = [...state.activities].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const stale = staleContacts();
 
   const longDate = new Date().toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
@@ -68,9 +85,15 @@ function renderDashboard() {
         ${stageBars()}
       </div>
     </div>
-    <div class="card">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>${t('dash.stale', { n: STALE_DAYS })} <span class="pill">${stale.length}</span></h2></div>
+        <div class="list">${stale.map(staleRow).join('') || `<div class="empty">${t('empty.stale')}</div>`}</div>
+      </div>
+      <div class="card">
       <div class="card-head"><h2>${t('dash.recent')}</h2></div>
       <div class="list">${recent.map(recentRow).join('') || `<div class="empty">${t('empty.recent')}</div>`}</div>
+      </div>
     </div>`;
 }
 
@@ -89,12 +112,27 @@ function agendaRow(item) {
   return `
     <div class="row-item ${status}" data-action="go" data-href="${item.href}">
       <div>
-        <div class="row-title">${esc(item.title)}${c ? ` · ${esc(c.name)} ${typeBadge(c.type)}` : ''}</div>
+        <div class="row-title">${item.icon || ''}${esc(item.title)}${c ? ` · ${esc(c.name)}` : ''} ${item.badge || (c ? typeBadge(c.type) : '')}</div>
         ${c ? `<div class="row-meta">${esc(label(contactStage(c)) || t('stage.none'))} · ${esc(areaText(c.areas))} · ${esc(c.phone)}</div>` : ''}
         ${item.meta ? `<div class="row-meta">${item.meta}</div>` : ''}
       </div>
       <div class="row-side">
         ${dueChip(item.due, { withDate: false })}
+        ${item.actions || (tel ? `<a class="btn sm" href="tel:${tel}" data-action="noop">${t('btn.call')}</a>` : '')}
+      </div>
+    </div>`;
+}
+
+function staleRow({ c, days, last }) {
+  const tel = digits(c.phone);
+  return `
+    <div class="row-item stale" data-action="go" data-href="#/contacts/${c.id}">
+      <div>
+        <div class="row-title">${esc(c.name)} ${typeBadge(c.type)}</div>
+        <div class="row-meta">${t('dash.lastContact', { date: formatDate(last) })}</div>
+      </div>
+      <div class="row-side">
+        <span class="due overdue">${t('dash.daysSilent', { n: days })}</span>
         ${tel ? `<a class="btn sm" href="tel:${tel}" data-action="noop">${t('btn.call')}</a>` : ''}
       </div>
     </div>`;
@@ -102,7 +140,7 @@ function agendaRow(item) {
 
 function recentRow(a) {
   const c = getContact(a.contactId);
-  const text = a.type === 'Stage' && a.from ? t('stageChanged', { from: label(a.from), to: label(a.to) }) : a.note;
+  const text = activityText(a);      // defined in contact-detail.js
   return `
     <div class="row-item" style="border-left-width:1px" data-action="go" data-href="#/contacts/${a.contactId}">
       <div>

@@ -22,10 +22,11 @@ const NAV_ITEMS = [
   { route: 'dashboard', label: 'nav.dashboard', bottom: true },
   { route: 'contacts', label: 'nav.contacts', bottom: true },
   { route: 'pipeline', label: 'nav.pipeline', bottom: true },
+  { route: 'tasks', label: 'nav.tasks', bottom: true },
   { route: 'settings', label: 'nav.settings' }
 ];
-// Optional small number next to a nav item (e.g. overdue count). Later stages fill this in.
-function navBadge(route) { return ''; }
+// Optional small number next to a nav item (e.g. overdue tasks); filled via NAV_BADGES
+function navBadge(route) { return NAV_BADGES[route] ? NAV_BADGES[route]() : ''; }
 
 function renderNav() {
   const link = item => `<a href="#/${item.route}" data-route="${item.route}">${icon(item.route)}<span>${t(item.label)}</span>${navBadge(item.route)}</a>`;
@@ -126,7 +127,7 @@ async function boot() {
     const migrated = await migrateFromLocalStorage();   // one-time import of the old version's data
     await ensureSeeded();                                // sample data for any empty store
     await loadState();                                   // IndexedDB -> memory
-    if (typeof afterLoad === 'function') await afterLoad();
+    for (const fn of AFTER_LOAD) await fn();
     render();
     if (migrated) showToast(t('settings.migrated', { ...migrated, date: formatDateTime(migrated.at) }));
   } catch (err) {

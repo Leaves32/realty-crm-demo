@@ -18,13 +18,14 @@
    migration".)
    ===================================================================== */
 const DB_NAME = 'realtyCrmDemo';
-const DB_VERSION = 1;
+const DB_VERSION = 2;   // v1: contacts, deals, activities · v2: + tasks
 
 // Every store ("table") and its indexes. keyPath = the field used as the primary key.
 const STORE_DEFS = {
   contacts:   { keyPath: 'id' },
   deals:      { keyPath: 'id', indexes: ['contactId', 'stage'] },
   activities: { keyPath: 'id', indexes: ['contactId'] },
+  tasks:      { keyPath: 'id', indexes: ['contactId', 'assigneeId', 'due'] },   // added in v2
   meta:       { keyPath: 'key' }          // small settings, e.g. "already seeded?"
 };
 const DATA_STORES = () => Object.keys(STORE_DEFS).filter(n => n !== 'meta');

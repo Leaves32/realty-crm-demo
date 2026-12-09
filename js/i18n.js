@@ -70,6 +70,7 @@ addStrings({
   'nav.dashboard': ['Dashboard', '首页'],
   'nav.contacts': ['Contacts', '客户'],
   'nav.pipeline': ['Pipeline', '交易进度'],
+  'nav.tasks': ['Tasks', '任务'],
   'nav.settings': ['Settings', '设置'],
   'nav.more': ['More', '更多'],
 

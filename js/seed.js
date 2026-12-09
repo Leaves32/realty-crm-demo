@@ -96,5 +96,25 @@ const SEED = {
       a('a19', 'c14', '', 'SMS', 1, 18, 'Thanks for visiting the open house! Sent 3 similar listings.', 'u3'),
       a('a20', 'c15', 'd10', 'WeChat', 1, 8, '发了两套温西公寓的视频，客户想下次回温哥华时看房。', 'u1')
     ];
+  },
+
+  // 10 tasks: 2 overdue, 2 due today, 4 later, 2 already done. u3 = the assistant.
+  tasks: () => {
+    const k = (id, title, contactId, dealId, dueIn, priority, assigneeId, done = false) => ({
+      id, title, contactId, dealId, due: dueIn === null ? '' : addDays(dueIn), priority, assigneeId, done,
+      doneAt: done ? daysAgoISO(1, 16) : '', createdAt: daysAgoISO(7), notes: ''
+    });
+    return [
+      k('t1', 'Send Richmond townhouse listings', 'c2', 'd2', -2, 'High', 'u3'),
+      k('t2', 'Call back about the counter offer', 'c4', 'd4', -1, 'High', 'u1'),
+      k('t3', 'Confirm inspection time with inspector', 'c5', 'd5', 0, 'High', 'u3'),
+      k('t4', 'Book first showing (2-bed condo near Metrotown)', 'c1', 'd1', 0, 'Medium', 'u1'),
+      k('t5', 'Prepare CMA (market analysis) for the condo', 'c13', '', 3, 'Medium', 'u1'),
+      k('t6', 'Order strata documents for the townhouse listing', 'c9', 'd7', 2, 'Medium', 'u3'),
+      k('t7', 'Send presale project brochure', 'c7', '', 5, 'Low', 'u2'),
+      k('t8', 'One-month check-in after closing', 'c6', 'd6', 21, 'Low', 'u1'),
+      k('t9', 'Update mortgage pre-approval letter in file', 'c5', 'd5', -4, 'Medium', 'u3', true),
+      k('t10', 'Print open house sign-in sheets', 'c9', 'd7', -3, 'Low', 'u3', true)
+    ];
   }
 };

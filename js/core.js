@@ -109,7 +109,12 @@ function agoText(dateStr) {
    small). Screens read from `state` synchronously; every change goes
    through saveRecord / deleteRecord, which write to IndexedDB first and
    then update `state`. */
-const state = { contacts: [], deals: [], activities: [] };
+const state = { contacts: [], deals: [], activities: [], tasks: [] };
+
+// Functions to run once after the data has loaded (e.g. start the reminder timer)
+const AFTER_LOAD = [];
+// Small counters shown next to nav items: route -> function returning HTML
+const NAV_BADGES = {};
 
 async function saveRecord(store, record, opts = {}) {
   record.updatedAt = new Date().toISOString();
