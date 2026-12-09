@@ -70,6 +70,7 @@ function renderDashboard() {
       <a class="card stat" href="#/contacts"><div class="stat-num">${state.contacts.length}</div><div class="stat-label">${t('stat.contacts')}</div></a>
       <a class="card stat" href="#/pipeline"><div class="stat-num">${openDeals.length}</div><div class="stat-label">${t('stat.openDeals')}</div></a>
       <a class="card stat" href="#/pipeline"><div class="stat-num">${shortMoney(sum(openDeals, d => d.value))}</div><div class="stat-label">${t('stat.pipeline')}</div></a>
+      ${can('deal.commission') ? `<a class="card stat" href="#/pipeline"><div class="stat-num">${shortMoney(sum(openDeals, d => d.commission))}</div><div class="stat-label">${t('stat.commission')}</div></a>` : ''}
       <div class="card stat amber"><div class="stat-num">${dueToday.length}</div><div class="stat-label">${t('stat.today')}</div></div>
       <div class="card stat red"><div class="stat-num">${overdue.length}</div><div class="stat-label">${t('stat.overdue')}</div></div>
     </div>

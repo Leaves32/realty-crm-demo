@@ -71,6 +71,7 @@ addStrings({
   'nav.contacts': ['Contacts', '客户'],
   'nav.pipeline': ['Pipeline', '交易进度'],
   'nav.tasks': ['Tasks', '任务'],
+  'nav.mine': ['My clients', '我的客户'],
   'nav.settings': ['Settings', '设置'],
   'nav.more': ['More', '更多'],
 
@@ -102,7 +103,8 @@ addStrings({
   'toast.moved': ['{name} moved to {stage}', '已把 {name} 移到「{stage}」'],
   'toast.fuSet': ['Follow-up set for {date}', '已安排 {date} 联系'],
   'toast.fuCleared': ['Follow-up cleared', '已取消下次联系日期'],
-  'confirm.generic': ['Are you sure?', '确定吗？']
+  'confirm.generic': ['Are you sure?', '确定吗？'],
+  'toast.denied': ['Your role ({role}) is not allowed to do that.', '你当前的角色（{role}）没有这个权限。']
 });
 
 /* Chinese display names for stored values */

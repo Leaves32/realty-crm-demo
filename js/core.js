@@ -34,6 +34,32 @@ const USERS = [
 const AGENTS = USERS.filter(u => u.role === 'Agent');
 function userName(id) { const u = USERS.find(x => x.id === id); return u ? u.name : '—'; }
 
+/* Who is "signed in". This is a DEMO role switcher (see roles.js), not real
+   authentication — anyone can pick any user. */
+let currentUser = USERS[0];
+function currentUserId() { return currentUser.id; }
+function currentRole() { return currentUser.role; }
+
+/* ROLE-BASED ACCESS CONTROL (RBAC): one table says what each role may do.
+   The UI hides what you may not do, AND every action checks can() again.
+   In a real CRM the SERVER must also check, because anyone can edit the
+   JavaScript in their own browser. */
+const PERMISSIONS = {
+  Agent:     { 'contact.delete': true,  'deal.delete': true,  'deal.commission': true,  'audit.view': true },
+  Assistant: { 'contact.delete': false, 'deal.delete': false, 'deal.commission': false, 'audit.view': true }
+};
+function can(permission) { return !!(PERMISSIONS[currentRole()] || {})[permission]; }
+
+/* "Mine": deals assigned to me (agents), or clients I have open tasks for (assistants) */
+function isMyDeal(d) {
+  if (currentRole() === 'Agent') return d.agentId === currentUserId();
+  return state.tasks.some(x => !x.done && x.assigneeId === currentUserId() && (x.dealId === d.id || x.contactId === d.contactId));
+}
+function isMyContact(c) {
+  if (currentRole() === 'Agent') return c.ownerId === currentUserId() || dealsOf(c.id).some(d => d.agentId === currentUserId());
+  return state.tasks.some(x => !x.done && x.assigneeId === currentUserId() && x.contactId === c.id);
+}
+
 /* ---------- §2 Small utilities ---------- */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -109,14 +135,17 @@ function agoText(dateStr) {
    small). Screens read from `state` synchronously; every change goes
    through saveRecord / deleteRecord, which write to IndexedDB first and
    then update `state`. */
-const state = { contacts: [], deals: [], activities: [], tasks: [] };
+const state = { contacts: [], deals: [], activities: [], tasks: [], audit: [] };
 
 // Functions to run once after the data has loaded (e.g. start the reminder timer)
 const AFTER_LOAD = [];
 // Small counters shown next to nav items: route -> function returning HTML
 const NAV_BADGES = {};
+// Functions to run after every screen redraw (e.g. the role button in the top bar)
+const AFTER_RENDER = [];
 
 async function saveRecord(store, record, opts = {}) {
+  const isNew = !state[store].some(x => x.id === record.id);
   record.updatedAt = new Date().toISOString();
   try {
     await DB.put(store, record);
@@ -128,11 +157,14 @@ async function saveRecord(store, record, opts = {}) {
   const list = state[store];
   const i = list.findIndex(x => x.id === record.id);
   if (i >= 0) list[i] = record; else list.push(record);
+  if (typeof Audit !== 'undefined' && !opts.quiet) await Audit.onSave(store, record, isNew, opts);   // roles.js
   return record;
 }
 
 async function deleteRecord(store, id, opts = {}) {
+  const old = state[store].find(x => x.id === id);
   await DB.delete(store, id);
+  if (typeof Audit !== 'undefined' && old && !opts.quiet) await Audit.onDelete(store, old, opts);
   state[store] = state[store].filter(x => x.id !== id);
 }
 
@@ -293,6 +325,7 @@ function render() {
   const key = name + '/' + (param || '');
   if (key !== lastRouteKey) { window.scrollTo(0, 0); lastRouteKey = key; }
   if (typeof afterRender === 'function') afterRender();
+  AFTER_RENDER.forEach(fn => fn());
 }
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 window.addEventListener('hashchange', () => { closeModal(); render(); });
@@ -303,9 +336,10 @@ async function moveDealToStage(dealId, newStage, { quiet = false } = {}) {
   const d = getDeal(dealId);
   if (!d || d.stage === newStage) return;
   const from = d.stage;
+  const before = { ...d };
   d.stage = newStage;
   d.closedAt = newStage === 'Completed' ? (d.closedAt || new Date().toISOString()) : '';
-  await saveRecord('deals', d, { summary: `${dealName(d)}: ${from} → ${newStage}` });
+  await saveRecord('deals', d, { before });
   await saveRecord('activities', {
     id: uid('a'), contactId: d.contactId, dealId: d.id, type: 'Stage',
     date: new Date().toISOString(), from, to: newStage, note: `Stage changed: ${from} → ${newStage}`, userId: currentUserId()
@@ -314,5 +348,3 @@ async function moveDealToStage(dealId, newStage, { quiet = false } = {}) {
   if (!quiet) showToast(t('toast.moved', { name: c ? c.name : dealName(d), stage: label(newStage) }));
 }
 
-// Who is using the app. Stage 3 turns this into a demo role switcher.
-function currentUserId() { return 'u1'; }

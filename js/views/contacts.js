@@ -4,6 +4,10 @@
    ===================================================================== */
 addStrings({
   'contacts.title': ['Contacts', '客户'],
+  'mine.all': ['All contacts', '全部客户'],
+  'mine.agentHint': ['Clients owned by {name}, or with a deal assigned to {name}.', '{name} 负责的客户，或者交易指派给 {name} 的客户。'],
+  'mine.assistantHint': ['Clients with open tasks assigned to {name}.', '有未完成任务指派给 {name} 的客户。'],
+  'f.owner': ['Assigned agent', '负责经纪人'],
   'contacts.new': ['+ New contact', '+ 新增客户'],
   'contacts.export': ['⬇ Export CSV', '⬇ 导出表格（CSV）'],
   'contacts.filterPh': ['Filter this list…', '在列表里搜索…'],
@@ -36,7 +40,7 @@ addStrings({
 
 /* The list's filter + sort settings live in memory, so they survive a
    redraw (e.g. after switching language) but reset on page reload. */
-const contactsView = { q: '', type: '', stage: '', area: '', source: '', tag: '', sort: 'name' };
+const contactsView = { scope: 'all', q: '', type: '', stage: '', area: '', source: '', tag: '', sort: 'name' };
 
 function allTags() {
   const set = new Set(SUGGESTED_TAGS);
@@ -50,6 +54,7 @@ function filterContacts(list, f) {
   const q = (f.q || '').trim().toLowerCase();
   const qDigits = digits(q);
   return list.filter(c => {
+    if (f.scope === 'mine' && !isMyContact(c)) return false;          // "My clients" view
     if (f.type && c.type !== f.type) return false;
     if (f.stage && !dealsOf(c.id).some(d => d.stage === f.stage)) return false;   // any of their deals
     if (f.area && !(c.areas || []).includes(f.area)) return false;
@@ -81,8 +86,12 @@ function renderContactsPage() {
   const f = contactsView;
   return `
     <div class="page-head">
-      <div><h1>${t('contacts.title')}</h1></div>
+      <div>
+        <h1>${f.scope === 'mine' ? t('nav.mine') : t('contacts.title')}</h1>
+        ${f.scope === 'mine' ? `<div class="sub">${t(currentRole() === 'Agent' ? 'mine.agentHint' : 'mine.assistantHint', { name: currentUser.name })}</div>` : ''}
+      </div>
       <div class="page-actions">
+        <div class="segmented"><button class="${f.scope === 'all' ? 'on' : ''}" data-action="go" data-href="#/contacts">${t('mine.all')}</button><button class="${f.scope === 'mine' ? 'on' : ''}" data-action="go" data-href="#/mine">${t('nav.mine')}</button></div>
         <button class="btn" data-action="export-csv">${t('contacts.export')}</button>
         <button class="btn primary" data-action="new-contact">${t('contacts.new')}</button>
       </div>
@@ -124,7 +133,7 @@ function renderContactList() {
       </tr>`;
   }).join('');
   return `
-    <div class="result-count">${t('contacts.count', { n: list.length, total: state.contacts.length })}</div>
+    <div class="result-count">${t('contacts.count', { n: list.length, total: contactsView.scope === 'mine' ? state.contacts.filter(isMyContact).length : state.contacts.length })}</div>
     <div class="card table-card">
       <table>
         <thead><tr>
@@ -143,7 +152,7 @@ const updateContactFilter = el => {
 on('input', 'contacts-filter', updateContactFilter);
 on('change', 'contacts-filter', updateContactFilter);
 on('click', 'contacts-clear', () => {
-  Object.assign(contactsView, { q: '', type: '', stage: '', area: '', source: '', tag: '', sort: 'name' });
+  Object.assign(contactsView, { q: '', type: '', stage: '', area: '', source: '', tag: '', sort: 'name' });   // keeps the scope
   render();
 });
 
@@ -178,6 +187,7 @@ function openContactForm(id) {
             <div class="tags">${SUGGESTED_TAGS.map(tg => `<button type="button" class="tag" style="cursor:pointer" data-action="add-tag" data-tag="${esc(tg)}">+ ${esc(label(tg))}</button>`).join('')}</div>
           </div>
           <label class="field">${t('f.followUp')}<input name="nextFollowUp" type="date" value="${esc(v.nextFollowUp || '')}"></label>
+          <label class="field">${t('f.owner')}<select name="ownerId">${AGENTS.map(u => `<option value="${u.id}" ${u.id === (v.ownerId || (currentRole() === 'Agent' ? currentUserId() : AGENTS[0].id)) ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select></label>
           <label class="field full">${t('f.notes')}<textarea name="notes" placeholder="${esc(t('ph.notes'))}">${esc(v.notes || '')}</textarea></label>
           ${c ? '' : `
           <div class="field full">
@@ -209,7 +219,7 @@ on('submit', 'save-contact', async form => {
   const data = {
     name: (fd.get('name') || '').trim(), phone: (fd.get('phone') || '').trim(), email: (fd.get('email') || '').trim(),
     type: fd.get('type'), budget: Number(fd.get('budget')) || 0, language: fd.get('language'), source: fd.get('source'),
-    areas: fd.getAll('areas'), tags: parseTags(fd.get('tags') || ''), nextFollowUp: fd.get('nextFollowUp') || '',
+    areas: fd.getAll('areas'), tags: parseTags(fd.get('tags') || ''), nextFollowUp: fd.get('nextFollowUp') || '', ownerId: fd.get('ownerId'),
     notes: (fd.get('notes') || '').trim()
   };
   if (!data.name) { showToast(t('toast.needName')); form.elements.name.focus(); return; }
@@ -225,13 +235,13 @@ on('submit', 'save-contact', async form => {
     showToast(t('toast.contactSaved'));
   } else {
     // CREATE
-    const c = { id: uid('c'), ...data, ownerId: currentUserId(), createdAt: new Date().toISOString() };
+    const c = { id: uid('c'), ...data, createdAt: new Date().toISOString() };
     await saveRecord('contacts', c);
     if (fd.get('createDeal')) {
       await saveRecord('deals', {
         id: uid('d'), contactId: c.id, title: '', side: c.type === 'Seller' ? 'Sell' : 'Buy',
         stage: fd.get('dealStage') || 'New Lead', value: c.budget, commission: estimateCommission(c.budget),
-        area: c.areas[0] || '', agentId: AGENTS.some(a => a.id === currentUserId()) ? currentUserId() : AGENTS[0].id,
+        area: c.areas[0] || '', agentId: c.ownerId,
         expectedClose: '', createdAt: new Date().toISOString(), closedAt: ''
       });
     }
@@ -248,8 +258,10 @@ on('submit', 'save-contact', async form => {
    otherwise deals and activities would point at a person who no longer exists. */
 async function deleteContactCascade(id) {
   const c = getContact(id);
+  if (!can('contact.delete')) { showToast(t('toast.denied', { role: label(currentRole()) })); return false; }   // check again, not just hide the button
   if (!c || !confirm(t('confirm.deleteContact', { name: c.name }))) return false;
   for (const d of dealsOf(id)) await deleteRecord('deals', d.id, { quiet: true });
+  for (const x of state.tasks.filter(x => x.contactId === id)) await deleteRecord('tasks', x.id, { quiet: true });
   for (const a of state.activities.filter(a => a.contactId === id)) await deleteRecord('activities', a.id, { quiet: true });
   await deleteRecord('contacts', id, { summary: c.name });
   showToast(t('toast.contactDeleted'));
@@ -288,4 +300,5 @@ on('click', 'export-csv', () => {
 });
 
 // '#/contacts' shows the list; '#/contacts/<id>' shows one contact (contact-detail.js)
-addRoute('contacts', { render: id => id ? renderContactDetail(id) : renderContactsPage() });
+addRoute('contacts', { render: id => { if (id) return renderContactDetail(id); contactsView.scope = 'all'; return renderContactsPage(); } });
+addRoute('mine', { render: () => { contactsView.scope = 'mine'; return renderContactsPage(); } });

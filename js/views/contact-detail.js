@@ -62,7 +62,7 @@ function panelProfile(c) {
         ${tel ? `<a class="btn sm" href="tel:${tel}">${t('btn.call')}</a>` : ''}
         ${c.email ? `<a class="btn sm" href="mailto:${esc(c.email)}">${t('btn.email')}</a>` : ''}
         <button class="btn sm" data-action="edit-contact" data-id="${c.id}">${t('btn.edit')}</button>
-        <button class="btn sm danger" data-action="delete-contact" data-id="${c.id}">${t('btn.delete')}</button>
+        ${can('contact.delete') ? `<button class="btn sm danger" data-action="delete-contact" data-id="${c.id}">${t('btn.delete')}</button>` : ''}
       </div>
       <dl class="kv" style="margin-top:14px">
         <dt>${t('f.phone')}</dt><dd>${esc(c.phone || '—')}</dd>
@@ -71,6 +71,7 @@ function panelProfile(c) {
         <dt>${t('f.source')}</dt><dd>${esc(label(c.source))}</dd>
         <dt>${t('f.areas')}</dt><dd>${esc(areaText(c.areas))}</dd>
         <dt>${t('f.budget')}</dt><dd>${money(c.budget)}</dd>
+        <dt>${t('f.owner')}</dt><dd>${esc(userName(c.ownerId))}</dd>
         <dt>${t('f.lastContact')}</dt><dd>${esc(agoText(lastContactDate(c)))}</dd>
         <dt>${t('f.created')}</dt><dd>${formatDate(isoToDateStr(c.createdAt))}</dd>
       </dl>

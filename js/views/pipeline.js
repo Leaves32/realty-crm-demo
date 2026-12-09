@@ -37,11 +37,11 @@ addStrings({
   'confirm.deleteDeal': ['Delete this deal? Its timeline entries stay on the client.', '确定要删除这笔交易吗？客户的沟通记录会保留。']
 });
 
-const pipelineView = { side: '' };
+const pipelineView = { side: '', mine: false };
 
-// Which deals the board shows (Stage 3 adds "only my deals")
+// Which deals the board shows
 function boardDeals() {
-  return state.deals.filter(d => !pipelineView.side || d.side === pipelineView.side);
+  return state.deals.filter(d => (!pipelineView.side || d.side === pipelineView.side) && (!pipelineView.mine || isMyDeal(d)));
 }
 
 function renderPipeline() {
@@ -194,6 +194,7 @@ on('submit', 'save-deal', async form => {
 function readDealExtraFields(fd, data) { /* Stage 3 */ }
 
 on('click', 'delete-deal', async el => {
+  if (!can('deal.delete')) { showToast(t('toast.denied', { role: label(currentRole()) })); return; }
   if (!confirm(t('confirm.deleteDeal'))) return;
   const d = getDeal(el.dataset.id);
   await deleteRecord('deals', el.dataset.id, { summary: d ? dealName(d) : '' });

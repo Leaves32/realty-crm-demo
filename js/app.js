@@ -14,6 +14,7 @@ const ICONS = {
   reports: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
   import: '<path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M4 14v5a1 1 0 001 1h14a1 1 0 001-1v-5"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  mine: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
 };
 const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
@@ -21,6 +22,7 @@ const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${
 const NAV_ITEMS = [
   { route: 'dashboard', label: 'nav.dashboard', bottom: true },
   { route: 'contacts', label: 'nav.contacts', bottom: true },
+  { route: 'mine', label: 'nav.mine', icon: 'mine' },
   { route: 'pipeline', label: 'nav.pipeline', bottom: true },
   { route: 'tasks', label: 'nav.tasks', bottom: true },
   { route: 'settings', label: 'nav.settings' }
@@ -29,7 +31,7 @@ const NAV_ITEMS = [
 function navBadge(route) { return NAV_BADGES[route] ? NAV_BADGES[route]() : ''; }
 
 function renderNav() {
-  const link = item => `<a href="#/${item.route}" data-route="${item.route}">${icon(item.route)}<span>${t(item.label)}</span>${navBadge(item.route)}</a>`;
+  const link = item => `<a href="#/${item.route}" data-route="${item.route}">${icon(item.icon || item.route)}<span>${t(item.label)}</span>${navBadge(item.route)}</a>`;
   $('#sideNav').innerHTML = NAV_ITEMS.map(link).join('');
   const bottom = NAV_ITEMS.filter(i => i.bottom).slice(0, 4);
   const rest = NAV_ITEMS.filter(i => !bottom.includes(i));

@@ -297,6 +297,15 @@ td.actions { text-align: right; white-space: nowrap; }
 .modal-foot .spacer { flex: 1; }
 .x { border: 0; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); padding: 0 4px; }
 
+/* ---------- Demo role button (top bar) ---------- */
+.role-btn { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; padding: 3px 10px 3px 3px; cursor: pointer; }
+.role-btn:hover { background: #f7f9fb; }
+.role-text { display: flex; flex-direction: column; line-height: 1.15; text-align: left; font-size: 12px; }
+.role-text span { color: var(--muted); font-size: 11px; }
+.caret { color: var(--muted); font-size: 10px; }
+button.row-item { border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+@media (max-width: 560px) { .role-text, .caret { display: none; } .role-btn { padding: 3px; } }
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
