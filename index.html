@@ -199,6 +199,7 @@
     padding: 4px 4px 2px; border-top: 3px solid var(--accent); border-radius: 2px; padding-top: 8px;
   }
   .col-sum { font-size: 11.5px; color: var(--muted); padding: 0 4px 8px; }
+  .col-desc { font-size: 12px; color: var(--ink); padding: 2px 4px 4px; line-height: 1.35; min-height: 32px; }
   .col-body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
   .col-empty { color: var(--muted); font-size: 12px; text-align: center; padding: 20px 0; border: 1px dashed #cfd5dd; border-radius: 8px; }
   .card {
@@ -570,82 +571,92 @@ const I18N = {
     'confirm.deleteEntry': 'Delete this activity entry?',
     'confirm.reset': 'Replace ALL current data with the original 8 sample clients?',
     'csv.headers': ['Name', 'Phone', 'Email', 'Type', 'Stage', 'Budget (CAD)', 'Preferred Area', 'Language',
-                    'Lead Source', 'Next Follow-up', 'Notes', 'Activities', 'Last Activity', 'Created']
+                    'Lead Source', 'Next Follow-up', 'Notes', 'Activities', 'Last Activity', 'Created'],
+    // One plain-language line under each pipeline column (same order as STAGES)
+    'stage.desc': ['Just came in, no real conversation yet', 'Needs discussed by phone or WeChat',
+                   'Viewing homes with the client', 'Offer written, negotiating the price',
+                   'Offer accepted, waiting for inspection, financing and other conditions to clear',
+                   'Deal closed, keys handed over']
   },
   zh: {
-    'app.title': '地产团队 CRM 演示',
+    'app.title': '地产团队客户管理（CRM）演示',
     'brand.name': '地产团队 CRM',
-    'brand.sub': '学习演示 · 虚构数据',
+    'brand.sub': '练习作品 · 客户资料均为虚构',
     'lang.switch': 'English',
-    'tab.dashboard': '首页', 'tab.contacts': '客户', 'tab.pipeline': '交易流程',
+    'tab.dashboard': '首页', 'tab.contacts': '客户', 'tab.pipeline': '交易进度',
     'dash.greeting': '你好 👋',
-    'dash.overdue': '已过期未跟进', 'dash.today': '今天要跟进',
-    'dash.upcoming': '未来 7 天', 'dash.snapshot': '交易流程概览',
-    'stat.total': '客户总数', 'stat.active': '进行中的交易（未成交）',
-    'stat.today': '今天要跟进', 'stat.overdue': '已过期跟进',
-    'empty.overdue': '没有过期的跟进，做得好！🎉',
-    'empty.today': '今天没有要跟进的客户。',
-    'empty.upcoming': '这周没有安排跟进。',
-    'fu.last': '最近：', 'fu.noActivity': '还没有沟通记录',
+    'dash.overdue': '逾期没联系的客户', 'dash.today': '今天要联系的客户',
+    'dash.upcoming': '未来 7 天要联系的客户', 'dash.snapshot': '各阶段客户数',
+    'stat.total': '客户总数', 'stat.active': '还在跟进的客户',
+    'stat.today': '今天要联系', 'stat.overdue': '逾期没联系',
+    'empty.overdue': '没有逾期的客户，做得好！🎉',
+    'empty.today': '今天没有需要联系的客户。',
+    'empty.upcoming': '这周没有安排要联系的客户。',
+    'fu.last': '上次联系：', 'fu.noActivity': '还没有沟通记录',
     'btn.call': '📞 打电话',
     'contacts.search': '搜索姓名、电话或邮箱…',
-    'filter.allAreas': '全部区域', 'filter.allStages': '全部阶段', 'filter.allTypes': '全部类型',
-    'btn.clear': '清除', 'btn.export': '⬇ 导出 CSV', 'btn.add': '+ 新增客户',
-    'contacts.count': '显示 {n} / {total} 位客户',
-    'contacts.none': '没有符合条件的客户。',
-    'th.name': '姓名', 'th.type': '类型', 'th.stage': '阶段', 'th.area': '区域', 'th.budget': '预算',
-    'th.language': '语言', 'th.source': '来源', 'th.followUp': '下次跟进',
+    'filter.allAreas': '全部区域', 'filter.allStages': '全部进度', 'filter.allTypes': '全部客户类型',
+    'btn.clear': '清空', 'btn.export': '⬇ 导出表格（CSV）', 'btn.add': '+ 新增客户',
+    'contacts.count': '共 {total} 位客户，当前显示 {n} 位',
+    'contacts.none': '没有找到符合条件的客户。',
+    'th.name': '姓名', 'th.type': '客户类型', 'th.stage': '目前进度', 'th.area': '关注区域', 'th.budget': '预算',
+    'th.language': '沟通语言', 'th.source': '客户来源', 'th.followUp': '下次联系',
     'btn.edit': '编辑', 'btn.delete': '删除',
-    'pipeline.hint': '把卡片拖到其他列来推进交易。在手机上，点开卡片后修改阶段。',
-    'pipeline.total': '总预算 {amount}', 'pipeline.drop': '拖到这里', 'card.followUp': '跟进',
-    'footer.note': '仅供演示 · 客户均为虚构 · 数据保存在本浏览器（localStorage）',
-    'btn.reset': '恢复示例数据',
-    'form.new': '新增客户', 'form.edit': '编辑客户',
-    'f.name': '姓名', 'f.phone': '电话', 'f.email': '邮箱', 'f.type': '类型',
-    'f.stage': '交易阶段', 'f.budget': '预算 / 价格（加元）', 'f.area': '意向区域',
-    'f.language': '偏好语言', 'f.source': '线索来源', 'f.followUp': '下次跟进日期',
+    'pipeline.hint': '每一列是交易的一个阶段，从左到右推进。按住客户卡片拖到下一列，就表示客户进入下一步。手机上拖不动的话，点开客户就能修改进度。',
+    'pipeline.total': '预算合计 {amount}', 'pipeline.drop': '把客户拖到这里', 'card.followUp': '下次联系',
+    'footer.note': '这是练习用的演示，客户都是虚构的。数据只保存在你自己的浏览器里。',
+    'btn.reset': '恢复初始示例',
+    'form.new': '新增客户', 'form.edit': '编辑客户资料',
+    'f.name': '姓名', 'f.phone': '电话', 'f.email': '邮箱', 'f.type': '客户类型',
+    'f.stage': '目前进度', 'f.budget': '预算 / 售价（加元）', 'f.area': '关注区域',
+    'f.language': '沟通语言', 'f.source': '客户来源', 'f.followUp': '下次联系日期',
     'f.notes': '备注',
-    'ph.name': '例如：王凯文 Kevin Wang', 'ph.notes': '需求、时间安排、家庭情况、学区……',
+    'ph.name': '例如：王凯文 Kevin Wang', 'ph.notes': '例如：想买两房公寓，孩子明年上学，周末方便看房……',
     'btn.cancel': '取消', 'btn.save': '保存',
-    'd.budget': '预算 / 价格', 'd.added': '添加日期', 'd.followUp': '下次跟进',
-    'd.activity': '沟通记录（{n}）',
-    'd.notePh': '发生了什么？例如：电话沟通，客户想周六看房',
-    'd.noActivity': '还没有记录，在上面添加第一条沟通记录。',
-    'd.deleteEntry': '删除记录',
-    'btn.addAct': '添加', 'btn.tomorrow': '明天', 'btn.plus3': '+3 天', 'btn.plus7': '+1 周',
+    'd.budget': '预算 / 售价', 'd.added': '录入日期', 'd.followUp': '下次联系',
+    'd.activity': '沟通记录（{n} 条）',
+    'd.notePh': '记下这次沟通的内容，例如：打电话问了需求，客户想周六看房',
+    'd.noActivity': '还没有沟通记录，在上面写下第一条吧。',
+    'd.deleteEntry': '删除这条记录',
+    'btn.addAct': '记下来', 'btn.tomorrow': '明天', 'btn.plus3': '3 天后', 'btn.plus7': '1 周后',
     'btn.editDetails': '编辑资料', 'btn.done': '完成',
-    'fu.notSet': '未设置', 'fu.today': '今天', 'fu.tomorrow': '明天',
-    'fu.overdue1': '已过期 1 天', 'fu.overdueN': '已过期 {n} 天', 'fu.inN': '{n} 天后',
-    'stageChanged': '阶段变更：{from} → {to}',
-    'toast.saveFail': '⚠️ 保存失败：浏览器存储被禁用或已满',
-    'toast.needName': '请输入姓名', 'toast.badEmail': '邮箱格式好像不对',
-    'toast.updated': '客户资料已更新', 'toast.added': '客户已添加', 'toast.deleted': '客户已删除',
-    'toast.moved': '{name} 已移到「{stage}」', 'toast.logged': '已添加沟通记录',
-    'toast.entryDeleted': '记录已删除', 'toast.fuSet': '下次跟进：{date}',
-    'toast.fuCleared': '已清除跟进日期', 'toast.writeNote': '请先写一句记录内容',
-    'toast.exported': '已导出 {n} 位客户', 'toast.restored': '已恢复示例数据',
-    'confirm.deleteContact': '确定删除 {name} 及其全部沟通记录吗？\n删除后无法恢复。',
-    'confirm.deleteEntry': '确定删除这条记录吗？',
-    'confirm.reset': '用最初的 8 个示例客户替换当前所有数据吗？',
-    'csv.headers': ['姓名', '电话', '邮箱', '类型', '阶段', '预算（加元）', '意向区域', '偏好语言',
-                    '线索来源', '下次跟进', '备注', '沟通记录数', '最近一次沟通', '添加日期']
+    'fu.notSet': '未安排', 'fu.today': '今天', 'fu.tomorrow': '明天',
+    'fu.overdue1': '逾期 1 天', 'fu.overdueN': '逾期 {n} 天', 'fu.inN': '{n} 天后',
+    'stageChanged': '进度更新：{from} → {to}',
+    'toast.saveFail': '⚠️ 保存失败：浏览器不允许保存数据，或者空间已满',
+    'toast.needName': '请填写客户姓名', 'toast.badEmail': '邮箱格式不对，请检查一下',
+    'toast.updated': '修改已保存', 'toast.added': '已添加新客户', 'toast.deleted': '已删除该客户',
+    'toast.moved': '已把 {name} 移到「{stage}」', 'toast.logged': '已记下这次沟通',
+    'toast.entryDeleted': '已删除这条记录', 'toast.fuSet': '已安排 {date} 联系',
+    'toast.fuCleared': '已取消下次联系日期', 'toast.writeNote': '请先写几句沟通内容',
+    'toast.exported': '已导出 {n} 位客户', 'toast.restored': '已恢复成最初的示例客户',
+    'confirm.deleteContact': '确定要删除 {name} 吗？\n他的所有沟通记录也会一起删除，而且无法恢复。',
+    'confirm.deleteEntry': '确定要删除这条沟通记录吗？',
+    'confirm.reset': '确定要清空现在的所有数据，恢复成最初的 8 位示例客户吗？',
+    'csv.headers': ['姓名', '电话', '邮箱', '客户类型', '目前进度', '预算/售价（加元）', '关注区域', '沟通语言',
+                    '客户来源', '下次联系日期', '备注', '沟通次数', '最近一次沟通', '录入日期'],
+    // One plain-language line under each pipeline column (same order as STAGES)
+    'stage.desc': ['刚认识，还没深入聊过', '已经电话或微信聊过需求', '正在带客户看房',
+                   '已经出价，正在和对方谈价格',
+                   '出价已被接受，等验房、贷款批下来等条件都没问题',
+                   '交易完成，已经交钥匙']
   }
 };
 
-// Chinese display names for the stored English values
 const LABELS_ZH = {
   // stages
-  'New Lead': '新线索', 'Contacted': '已联系', 'Showing': '看房中', 'Offer': '出价',
-  'Subject Removal': '去条件', 'Completed': '已成交',
+  'New Lead': '新客户', 'Contacted': '已联系', 'Showing': '看房中', 'Offer': '出价谈判',
+  'Subject Removal': '条件确认中',   // BC: offer accepted, waiting for inspection / financing "subjects"
+  'Completed': '已成交',
   // types
-  'Buyer': '买家', 'Seller': '卖家', 'Investor': '投资者',
+  'Buyer': '买家', 'Seller': '卖家', 'Investor': '投资客',
   // lead sources ('WeChat' is also an activity type)
-  'Website': '网站', 'WeChat': '微信', 'Referral': '转介绍', 'Open House': '开放日',
+  'Website': '网站', 'WeChat': '微信', 'Referral': '朋友介绍', 'Open House': '开放日看房',
   // areas — the names local Chinese-speaking clients use
   'Burnaby': '本拿比', 'Coquitlam': '高贵林', 'North Vancouver': '北温', 'Richmond': '列治文',
   'Surrey': '素里', 'Vancouver East': '温东', 'Vancouver West': '温西', 'West Vancouver': '西温',
   // activity types
-  'Call': '电话', 'Email': '邮件', 'Stage': '阶段变更'
+  'Call': '电话', 'Email': '邮件', 'Stage': '进度更新'
 };
 // Note: 'Showing' is both a stage (看房中) and an activity type (看房);
 // activityLabel() below handles that one case.
@@ -1148,6 +1159,7 @@ function renderPipeline() {
         <div class="col-head" style="--accent:${STAGE_COLORS[i]}">
           <span>${esc(label(stage))}</span><span class="pill">${list.length}</span>
         </div>
+        <div class="col-desc">${esc(t('stage.desc')[i])}</div>
         <div class="col-sum">${t('pipeline.total', { amount: shortMoney(total) })}</div>
         <div class="col-body">
           ${list.map(pipelineCard).join('') || `<div class="col-empty">${t('pipeline.drop')}</div>`}
@@ -1325,7 +1337,7 @@ function renderDetail(id) {
 
       <div class="controls-row">
         <label class="field">${t('f.stage')}
-          <select id="dStage">${STAGES.map(s => `<option value="${esc(s)}" ${s === c.stage ? 'selected' : ''}>${esc(label(s))}</option>`).join('')}</select>
+          <select id="dStage">${STAGES.map(s => `<option value="${esc(s)}" title="${esc(t('stage.desc')[STAGES.indexOf(s)])}" ${s === c.stage ? 'selected' : ''}>${esc(label(s))}</option>`).join('')}</select>
         </label>
         <div class="field">${t('d.followUp')} · <span class="fu-chip ${followUpStatus(c)}">${followUpText(c)}</span>
           <input type="date" id="dFollow" aria-label="${t('d.followUp')}" value="${esc(c.nextFollowUp || '')}">
