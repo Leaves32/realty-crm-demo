@@ -11,6 +11,7 @@
     2. <body>    – the static HTML "skeleton": header, 3 views, 2 modals
     3. <script>  – all the logic, split into numbered sections:
          §1 Constants (stages, types, areas …)
+         §0 Language: English ⇄ 中文 translation dictionary
          §2 Date helpers
          §3 Storage (localStorage load / save) + sample data
          §4 Small utilities (escape HTML, money format, toast …)
@@ -309,9 +310,21 @@
     .toolbar select { flex: 1 1 45%; }
     .stat-num { font-size: 22px; }
   }
+
+  /* Language switch button (English ⇄ 中文) */
+  .lang-btn { color: var(--primary); border-color: #c9d6e6; }
+  @media (max-width: 760px) { .lang-btn { order: 0; } }
 </style>
 </head>
 <body>
+
+<!--
+  TRANSLATION (i18n = "internationalisation"):
+  Fixed text on the page carries a data-i18n="key" attribute. When the
+  language changes, applyStaticText() (§0) looks up each key in the
+  dictionary and replaces the text. data-i18n-ph does the same for
+  placeholder text inside input boxes.
+-->
 
 <!-- ======================= HEADER ======================= -->
 <header class="topbar">
@@ -319,15 +332,17 @@
     <div class="brand">
       <div class="logo">RE</div>
       <div>
-        <div class="brand-name">Realty Team CRM</div>
-        <div class="brand-sub">Learning demo · fictional data</div>
+        <div class="brand-name" data-i18n="brand.name">Realty Team CRM</div>
+        <div class="brand-sub" data-i18n="brand.sub">Learning demo · fictional data</div>
       </div>
     </div>
+    <!-- Language switch: shows the OTHER language ("中文" while in English) -->
+    <button class="btn sm lang-btn" id="btnLang" data-action="toggle-lang" data-i18n="lang.switch">中文</button>
     <!-- data-action="goto" is handled by one shared click handler (see §11) -->
     <nav class="tabs">
-      <button class="tab active" data-action="goto" data-view="dashboard">Dashboard <span class="pill red" id="tabOverdue" hidden></span></button>
-      <button class="tab" data-action="goto" data-view="contacts">Contacts</button>
-      <button class="tab" data-action="goto" data-view="pipeline">Pipeline</button>
+      <button class="tab active" data-action="goto" data-view="dashboard"><span data-i18n="tab.dashboard">Dashboard</span> <span class="pill red" id="tabOverdue" hidden></span></button>
+      <button class="tab" data-action="goto" data-view="contacts" data-i18n="tab.contacts">Contacts</button>
+      <button class="tab" data-action="goto" data-view="pipeline" data-i18n="tab.pipeline">Pipeline</button>
     </nav>
   </div>
 </header>
@@ -335,29 +350,29 @@
 <main>
   <!-- ======================= VIEW 1: DASHBOARD ======================= -->
   <section class="view active" id="view-dashboard">
-    <h1 class="view-title">Good day 👋</h1>
+    <h1 class="view-title" data-i18n="dash.greeting">Good day 👋</h1>
     <p class="view-sub" id="todayLabel"></p>
 
     <div class="stats" id="stats"></div>
 
     <div class="grid2">
       <div class="panel">
-        <h2>Overdue follow-ups <span class="pill red" id="overdueCount"></span></h2>
+        <h2><span data-i18n="dash.overdue">Overdue follow-ups</span> <span class="pill red" id="overdueCount"></span></h2>
         <div id="overdueList"></div>
       </div>
       <div class="panel">
-        <h2>Due today <span class="pill" id="todayCount"></span></h2>
+        <h2><span data-i18n="dash.today">Due today</span> <span class="pill" id="todayCount"></span></h2>
         <div id="todayList"></div>
       </div>
     </div>
 
     <div class="grid2">
       <div class="panel">
-        <h2>Coming up (next 7 days)</h2>
+        <h2 data-i18n="dash.upcoming">Coming up (next 7 days)</h2>
         <div id="upcomingList"></div>
       </div>
       <div class="panel">
-        <h2>Pipeline snapshot</h2>
+        <h2 data-i18n="dash.snapshot">Pipeline snapshot</h2>
         <div class="snapshot" id="snapshot"></div>
       </div>
     </div>
@@ -366,22 +381,23 @@
   <!-- ======================= VIEW 2: CONTACTS ======================= -->
   <section class="view" id="view-contacts">
     <div class="toolbar">
-      <input type="search" id="fSearch" placeholder="Search name, phone or email…">
+      <input type="search" id="fSearch" data-i18n-ph="contacts.search" placeholder="Search name, phone or email…">
       <select id="fArea"></select>
       <select id="fStage"></select>
       <select id="fType"></select>
-      <button class="btn ghost" id="btnClear">Clear</button>
+      <button class="btn ghost" id="btnClear" data-i18n="btn.clear">Clear</button>
       <span class="spacer"></span>
-      <button class="btn" id="btnExport">⬇ Export CSV</button>
-      <button class="btn primary" data-action="add">+ New contact</button>
+      <button class="btn" id="btnExport" data-i18n="btn.export">⬇ Export CSV</button>
+      <button class="btn primary" data-action="add" data-i18n="btn.add">+ New contact</button>
     </div>
     <div class="result-count" id="resultCount"></div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Name</th><th>Type</th><th>Stage</th><th>Area</th><th>Budget</th>
-            <th>Language</th><th>Source</th><th>Next follow-up</th><th></th>
+            <th data-i18n="th.name">Name</th><th data-i18n="th.type">Type</th><th data-i18n="th.stage">Stage</th>
+            <th data-i18n="th.area">Area</th><th data-i18n="th.budget">Budget</th><th data-i18n="th.language">Language</th>
+            <th data-i18n="th.source">Source</th><th data-i18n="th.followUp">Next follow-up</th><th></th>
           </tr>
         </thead>
         <tbody id="contactRows"></tbody>
@@ -391,14 +407,14 @@
 
   <!-- ======================= VIEW 3: PIPELINE ======================= -->
   <section class="view" id="view-pipeline">
-    <p class="hint">Drag a card to another column to move the deal forward. On a phone, tap a card and change its stage there.</p>
+    <p class="hint" data-i18n="pipeline.hint">Drag a card to another column to move the deal forward. On a phone, tap a card and change its stage there.</p>
     <div class="board" id="board"></div>
   </section>
 </main>
 
 <footer>
-  <span>Demo only · fictional clients · data is saved in this browser (localStorage)</span>
-  <button class="btn sm ghost" id="btnReset">Reset sample data</button>
+  <span data-i18n="footer.note">Demo only · fictional clients · data is saved in this browser (localStorage)</span>
+  <button class="btn sm ghost" id="btnReset" data-i18n="btn.reset">Reset sample data</button>
 </footer>
 
 <!-- ======================= MODAL: ADD / EDIT CONTACT ======================= -->
@@ -415,34 +431,34 @@
              that input instead of the form's id attribute ("DOM clobbering"). -->
         <input type="hidden" name="contactId">
         <div class="form-grid">
-          <label class="field full">Full name <span class="req">*</span>
-            <input name="name" required placeholder="e.g. Kevin Wang 王凯文">
+          <label class="field full"><span><span data-i18n="f.name">Full name</span> <span class="req">*</span></span>
+            <input name="name" required data-i18n-ph="ph.name" placeholder="e.g. Kevin Wang 王凯文">
           </label>
-          <label class="field">Phone
+          <label class="field"><span data-i18n="f.phone">Phone</span>
             <input name="phone" type="tel" placeholder="604-555-0100">
           </label>
-          <label class="field">Email
+          <label class="field"><span data-i18n="f.email">Email</span>
             <input name="email" type="email" placeholder="name@example.com">
           </label>
-          <label class="field">Type <select name="type"></select></label>
-          <label class="field">Pipeline stage <select name="stage"></select></label>
-          <label class="field">Budget / price (CAD)
+          <label class="field"><span data-i18n="f.type">Type</span> <select name="type"></select></label>
+          <label class="field"><span data-i18n="f.stage">Pipeline stage</span> <select name="stage"></select></label>
+          <label class="field"><span data-i18n="f.budget">Budget / price (CAD)</span>
             <input name="budget" type="number" min="0" step="10000" placeholder="1200000">
           </label>
-          <label class="field">Preferred area <select name="area"></select></label>
-          <label class="field">Preferred language <select name="language"></select></label>
-          <label class="field">Lead source <select name="source"></select></label>
-          <label class="field full">Next follow-up date
+          <label class="field"><span data-i18n="f.area">Preferred area</span> <select name="area"></select></label>
+          <label class="field"><span data-i18n="f.language">Preferred language</span> <select name="language"></select></label>
+          <label class="field"><span data-i18n="f.source">Lead source</span> <select name="source"></select></label>
+          <label class="field full"><span data-i18n="f.followUp">Next follow-up date</span>
             <input name="nextFollowUp" type="date">
           </label>
-          <label class="field full">Notes 备注
-            <textarea name="notes" placeholder="Needs, timeline, family, school district… 中文也可以"></textarea>
+          <label class="field full"><span data-i18n="f.notes">Notes 备注</span>
+            <textarea name="notes" data-i18n-ph="ph.notes" placeholder="Needs, timeline, family, school district… 中文也可以"></textarea>
           </label>
         </div>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn" data-action="close-modal">Cancel</button>
-        <button type="submit" class="btn primary">Save contact</button>
+        <button type="button" class="btn" data-action="close-modal" data-i18n="btn.cancel">Cancel</button>
+        <button type="submit" class="btn primary" data-i18n="btn.save">Save contact</button>
       </div>
     </form>
   </div>
@@ -464,8 +480,11 @@
    "pipeline settings"). Here they are simple arrays; every dropdown,
    filter and kanban column is generated from them, so changing a list
    here changes the whole app.
+   The values are always STORED in English (e.g. stage: 'Showing');
+   §0 below translates them only when they are displayed.
    ===================================================================== */
 const STORAGE_KEY = 'realtyCrmDemo.contacts.v1';
+const LANG_KEY = 'realtyCrmDemo.lang';
 
 const STAGES  = ['New Lead', 'Contacted', 'Showing', 'Offer', 'Subject Removal', 'Completed'];
 const STAGE_COLORS = ['#90a4ae', '#42a5f5', '#7e57c2', '#ffa726', '#ef6c00', '#43a047'];
@@ -479,6 +498,198 @@ const SOURCES = ['Website', 'WeChat', 'Referral', 'Open House'];
 // automatically when a deal moves (an "audit trail").
 const ACTIVITY_TYPES = ['Call', 'Email', 'WeChat', 'Showing'];
 const ACTIVITY_ICONS = { Call: '📞', Email: '✉️', WeChat: '💬', Showing: '🏠', Stage: '➜' };
+
+
+/* =====================================================================
+   §0  LANGUAGE / TRANSLATION  (English ⇄ 中文)
+   ---------------------------------------------------------------------
+   Two ideas:
+   1. UI text  -> a dictionary: one key, two languages.  t('btn.save')
+      returns "Save contact" or "保存". {n}-style placeholders are filled
+      in:  t('contacts.count', { n: 3, total: 8 }).
+   2. Stored values (stages, types, areas …) stay in English in the data,
+      and label('Showing') shows "看房中" in Chinese mode. Keeping one
+      stored value means filters, CSV and old data keep working no matter
+      which language is on screen.
+   Big CRMs do exactly this, usually with one translation file per language.
+   ===================================================================== */
+const I18N = {
+  en: {
+    'app.title': 'Realty Team CRM Demo',
+    'brand.name': 'Realty Team CRM',
+    'brand.sub': 'Learning demo · fictional data',
+    'lang.switch': '中文',
+    'tab.dashboard': 'Dashboard', 'tab.contacts': 'Contacts', 'tab.pipeline': 'Pipeline',
+    'dash.greeting': 'Good day 👋',
+    'dash.overdue': 'Overdue follow-ups', 'dash.today': 'Due today',
+    'dash.upcoming': 'Coming up (next 7 days)', 'dash.snapshot': 'Pipeline snapshot',
+    'stat.total': 'Total contacts', 'stat.active': 'Active deals (not completed)',
+    'stat.today': 'Follow-ups due today', 'stat.overdue': 'Overdue follow-ups',
+    'empty.overdue': 'Nothing overdue — nice work! 🎉',
+    'empty.today': 'No follow-ups due today.',
+    'empty.upcoming': 'Nothing scheduled this week.',
+    'fu.last': 'Last: ', 'fu.noActivity': 'No activity logged yet',
+    'btn.call': '📞 Call',
+    'contacts.search': 'Search name, phone or email…',
+    'filter.allAreas': 'All areas', 'filter.allStages': 'All stages', 'filter.allTypes': 'All types',
+    'btn.clear': 'Clear', 'btn.export': '⬇ Export CSV', 'btn.add': '+ New contact',
+    'contacts.count': 'Showing {n} of {total} contacts',
+    'contacts.none': 'No contacts match your search / filters.',
+    'th.name': 'Name', 'th.type': 'Type', 'th.stage': 'Stage', 'th.area': 'Area', 'th.budget': 'Budget',
+    'th.language': 'Language', 'th.source': 'Source', 'th.followUp': 'Next follow-up',
+    'btn.edit': 'Edit', 'btn.delete': 'Delete',
+    'pipeline.hint': 'Drag a card to another column to move the deal forward. On a phone, tap a card and change its stage there.',
+    'pipeline.total': '{amount} total budget', 'pipeline.drop': 'Drop cards here', 'card.followUp': 'Follow-up',
+    'footer.note': 'Demo only · fictional clients · data is saved in this browser (localStorage)',
+    'btn.reset': 'Reset sample data',
+    'form.new': 'New contact', 'form.edit': 'Edit contact',
+    'f.name': 'Full name', 'f.phone': 'Phone', 'f.email': 'Email', 'f.type': 'Type',
+    'f.stage': 'Pipeline stage', 'f.budget': 'Budget / price (CAD)', 'f.area': 'Preferred area',
+    'f.language': 'Preferred language', 'f.source': 'Lead source', 'f.followUp': 'Next follow-up date',
+    'f.notes': 'Notes 备注',
+    'ph.name': 'e.g. Kevin Wang 王凯文', 'ph.notes': 'Needs, timeline, family, school district… 中文也可以',
+    'btn.cancel': 'Cancel', 'btn.save': 'Save contact',
+    'd.budget': 'Budget / price', 'd.added': 'Added', 'd.followUp': 'Next follow-up',
+    'd.activity': 'Activity log ({n})',
+    'd.notePh': 'What happened? e.g. 电话沟通，客户想周六看房',
+    'd.noActivity': 'No activity yet — log your first call or message above.',
+    'd.deleteEntry': 'Delete entry',
+    'btn.addAct': 'Add', 'btn.tomorrow': 'Tomorrow', 'btn.plus3': '+3 days', 'btn.plus7': '+1 week',
+    'btn.editDetails': 'Edit details', 'btn.done': 'Done',
+    'fu.notSet': 'Not set', 'fu.today': 'Today', 'fu.tomorrow': 'Tomorrow',
+    'fu.overdue1': '1 day overdue', 'fu.overdueN': '{n} days overdue', 'fu.inN': 'in {n} days',
+    'stageChanged': 'Stage changed: {from} → {to}',
+    'toast.saveFail': '⚠️ Could not save — browser storage is blocked or full',
+    'toast.needName': 'Please enter a name', 'toast.badEmail': 'That email address looks wrong',
+    'toast.updated': 'Contact updated', 'toast.added': 'Contact added', 'toast.deleted': 'Contact deleted',
+    'toast.moved': '{name} moved to {stage}', 'toast.logged': 'Activity logged',
+    'toast.entryDeleted': 'Entry deleted', 'toast.fuSet': 'Follow-up set for {date}',
+    'toast.fuCleared': 'Follow-up cleared', 'toast.writeNote': 'Write a short note first',
+    'toast.exported': 'Exported {n} contact(s)', 'toast.restored': 'Sample data restored',
+    'confirm.deleteContact': 'Delete {name} and all their activity history?\nThis cannot be undone.',
+    'confirm.deleteEntry': 'Delete this activity entry?',
+    'confirm.reset': 'Replace ALL current data with the original 8 sample clients?',
+    'csv.headers': ['Name', 'Phone', 'Email', 'Type', 'Stage', 'Budget (CAD)', 'Preferred Area', 'Language',
+                    'Lead Source', 'Next Follow-up', 'Notes', 'Activities', 'Last Activity', 'Created']
+  },
+  zh: {
+    'app.title': '地产团队 CRM 演示',
+    'brand.name': '地产团队 CRM',
+    'brand.sub': '学习演示 · 虚构数据',
+    'lang.switch': 'English',
+    'tab.dashboard': '首页', 'tab.contacts': '客户', 'tab.pipeline': '交易流程',
+    'dash.greeting': '你好 👋',
+    'dash.overdue': '已过期未跟进', 'dash.today': '今天要跟进',
+    'dash.upcoming': '未来 7 天', 'dash.snapshot': '交易流程概览',
+    'stat.total': '客户总数', 'stat.active': '进行中的交易（未成交）',
+    'stat.today': '今天要跟进', 'stat.overdue': '已过期跟进',
+    'empty.overdue': '没有过期的跟进，做得好！🎉',
+    'empty.today': '今天没有要跟进的客户。',
+    'empty.upcoming': '这周没有安排跟进。',
+    'fu.last': '最近：', 'fu.noActivity': '还没有沟通记录',
+    'btn.call': '📞 打电话',
+    'contacts.search': '搜索姓名、电话或邮箱…',
+    'filter.allAreas': '全部区域', 'filter.allStages': '全部阶段', 'filter.allTypes': '全部类型',
+    'btn.clear': '清除', 'btn.export': '⬇ 导出 CSV', 'btn.add': '+ 新增客户',
+    'contacts.count': '显示 {n} / {total} 位客户',
+    'contacts.none': '没有符合条件的客户。',
+    'th.name': '姓名', 'th.type': '类型', 'th.stage': '阶段', 'th.area': '区域', 'th.budget': '预算',
+    'th.language': '语言', 'th.source': '来源', 'th.followUp': '下次跟进',
+    'btn.edit': '编辑', 'btn.delete': '删除',
+    'pipeline.hint': '把卡片拖到其他列来推进交易。在手机上，点开卡片后修改阶段。',
+    'pipeline.total': '总预算 {amount}', 'pipeline.drop': '拖到这里', 'card.followUp': '跟进',
+    'footer.note': '仅供演示 · 客户均为虚构 · 数据保存在本浏览器（localStorage）',
+    'btn.reset': '恢复示例数据',
+    'form.new': '新增客户', 'form.edit': '编辑客户',
+    'f.name': '姓名', 'f.phone': '电话', 'f.email': '邮箱', 'f.type': '类型',
+    'f.stage': '交易阶段', 'f.budget': '预算 / 价格（加元）', 'f.area': '意向区域',
+    'f.language': '偏好语言', 'f.source': '线索来源', 'f.followUp': '下次跟进日期',
+    'f.notes': '备注',
+    'ph.name': '例如：王凯文 Kevin Wang', 'ph.notes': '需求、时间安排、家庭情况、学区……',
+    'btn.cancel': '取消', 'btn.save': '保存',
+    'd.budget': '预算 / 价格', 'd.added': '添加日期', 'd.followUp': '下次跟进',
+    'd.activity': '沟通记录（{n}）',
+    'd.notePh': '发生了什么？例如：电话沟通，客户想周六看房',
+    'd.noActivity': '还没有记录，在上面添加第一条沟通记录。',
+    'd.deleteEntry': '删除记录',
+    'btn.addAct': '添加', 'btn.tomorrow': '明天', 'btn.plus3': '+3 天', 'btn.plus7': '+1 周',
+    'btn.editDetails': '编辑资料', 'btn.done': '完成',
+    'fu.notSet': '未设置', 'fu.today': '今天', 'fu.tomorrow': '明天',
+    'fu.overdue1': '已过期 1 天', 'fu.overdueN': '已过期 {n} 天', 'fu.inN': '{n} 天后',
+    'stageChanged': '阶段变更：{from} → {to}',
+    'toast.saveFail': '⚠️ 保存失败：浏览器存储被禁用或已满',
+    'toast.needName': '请输入姓名', 'toast.badEmail': '邮箱格式好像不对',
+    'toast.updated': '客户资料已更新', 'toast.added': '客户已添加', 'toast.deleted': '客户已删除',
+    'toast.moved': '{name} 已移到「{stage}」', 'toast.logged': '已添加沟通记录',
+    'toast.entryDeleted': '记录已删除', 'toast.fuSet': '下次跟进：{date}',
+    'toast.fuCleared': '已清除跟进日期', 'toast.writeNote': '请先写一句记录内容',
+    'toast.exported': '已导出 {n} 位客户', 'toast.restored': '已恢复示例数据',
+    'confirm.deleteContact': '确定删除 {name} 及其全部沟通记录吗？\n删除后无法恢复。',
+    'confirm.deleteEntry': '确定删除这条记录吗？',
+    'confirm.reset': '用最初的 8 个示例客户替换当前所有数据吗？',
+    'csv.headers': ['姓名', '电话', '邮箱', '类型', '阶段', '预算（加元）', '意向区域', '偏好语言',
+                    '线索来源', '下次跟进', '备注', '沟通记录数', '最近一次沟通', '添加日期']
+  }
+};
+
+// Chinese display names for the stored English values
+const LABELS_ZH = {
+  // stages
+  'New Lead': '新线索', 'Contacted': '已联系', 'Showing': '看房中', 'Offer': '出价',
+  'Subject Removal': '去条件', 'Completed': '已成交',
+  // types
+  'Buyer': '买家', 'Seller': '卖家', 'Investor': '投资者',
+  // lead sources ('WeChat' is also an activity type)
+  'Website': '网站', 'WeChat': '微信', 'Referral': '转介绍', 'Open House': '开放日',
+  // areas — the names local Chinese-speaking clients use
+  'Burnaby': '本拿比', 'Coquitlam': '高贵林', 'North Vancouver': '北温', 'Richmond': '列治文',
+  'Surrey': '素里', 'Vancouver East': '温东', 'Vancouver West': '温西', 'West Vancouver': '西温',
+  // activity types
+  'Call': '电话', 'Email': '邮件', 'Stage': '阶段变更'
+};
+// Note: 'Showing' is both a stage (看房中) and an activity type (看房);
+// activityLabel() below handles that one case.
+
+// Pick the starting language: ?lang=zh in the URL wins (handy for sharing
+// a Chinese link), then the last choice saved in this browser, then English.
+let lang = (() => {
+  const fromUrl = new URLSearchParams(location.search).get('lang');
+  if (fromUrl === 'zh' || fromUrl === 'en') return fromUrl;
+  try { const saved = localStorage.getItem(LANG_KEY); if (saved === 'zh' || saved === 'en') return saved; } catch (e) {}
+  return 'en';
+})();
+
+// Look up a UI text and fill in {placeholders}
+function t(key, vars) {
+  let s = I18N[lang][key] ?? I18N.en[key] ?? key;
+  if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+  return s;
+}
+// Display name of a stored value (stage, type, area, source …)
+function label(value) { return lang === 'zh' ? (LABELS_ZH[value] || value) : value; }
+function activityLabel(type) { return lang === 'zh' && type === 'Showing' ? '看房' : label(type); }
+// Locale used for dates: 2026年12月9日 vs Dec 9, 2026
+function locale() { return lang === 'zh' ? 'zh-CN' : 'en-CA'; }
+
+// Replace every data-i18n / data-i18n-ph text on the page
+function applyStaticText() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('app.title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+}
+
+function setLanguage(newLang) {
+  lang = newLang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  // Keep the address bar in sync, so copying the URL shares the same language
+  const url = new URL(location.href);
+  url.searchParams.set('lang', lang);
+  history.replaceState(null, '', url);
+  applyStaticText();
+  fillAllSelects();
+  renderAll();
+}
 
 
 /* =====================================================================
@@ -527,10 +738,10 @@ function daysBetween(a, b) {
 
 function formatDate(s) {
   if (!s) return '—';
-  return parseDateStr(s).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+  return parseDateStr(s).toLocaleDateString(locale(), { month: 'short', day: 'numeric', year: 'numeric' });
 }
 function formatDateTime(iso) {
-  return new Date(iso).toLocaleString('en-CA', {
+  return new Date(iso).toLocaleString(locale(), {
     month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit'
   });
 }
@@ -539,9 +750,9 @@ function formatDateTime(iso) {
    Returns 'none' | 'overdue' | 'today' | 'upcoming'. */
 function followUpStatus(c) {
   if (!c.nextFollowUp) return 'none';
-  const t = todayStr();
-  if (c.nextFollowUp < t) return 'overdue';
-  if (c.nextFollowUp === t) return 'today';
+  const today = todayStr();
+  if (c.nextFollowUp < today) return 'overdue';
+  if (c.nextFollowUp === today) return 'today';
   return 'upcoming';
 }
 
@@ -563,6 +774,8 @@ function followUpStatus(c) {
      notes, createdAt,
      activities: [ { id, type, date, note }, ... ]   // the activity log
    }
+   A stage-change activity also stores { from, to } so its text can be
+   shown in either language.
    ===================================================================== */
 let contacts = [];          // the whole "database" lives in this array while the page is open
 
@@ -582,7 +795,7 @@ function saveContacts() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
   } catch (err) {
-    showToast('⚠️ Could not save — browser storage is blocked or full');
+    showToast(t('toast.saveFail'));
   }
 }
 
@@ -708,38 +921,63 @@ function lastActivity(c) {
   return c.activities.length ? c.activities[c.activities.length - 1] : null;
 }
 
-function typeBadge(type) { return `<span class="badge t-${esc(type)}">${esc(type)}</span>`; }
-function stageBadge(stage) { return `<span class="badge stage-badge">${esc(stage)}</span>`; }
+// Text of an activity entry. Stage changes are rebuilt from {from, to}
+// so they appear in the current language.
+function activityText(a) {
+  if (a.type === 'Stage' && a.from && a.to) return t('stageChanged', { from: label(a.from), to: label(a.to) });
+  return a.note;
+}
+function stageActivity(from, to) {
+  return { id: uid(), type: 'Stage', date: new Date().toISOString(), from, to,
+           note: `Stage changed: ${from} → ${to}` };
+}
+
+function typeBadge(type) { return `<span class="badge t-${esc(type)}">${esc(label(type))}</span>`; }
+function stageBadge(stage) { return `<span class="badge stage-badge">${esc(label(stage))}</span>`; }
 
 // Human-readable follow-up label, e.g. "3 days overdue", "Today", "in 2 days"
 function followUpText(c) {
   const status = followUpStatus(c);
-  if (status === 'none') return 'Not set';
+  if (status === 'none') return t('fu.notSet');
   const diff = daysBetween(todayStr(), c.nextFollowUp);
-  if (status === 'today') return 'Today';
-  if (status === 'overdue') return `${-diff} day${diff === -1 ? '' : 's'} overdue`;
-  return diff === 1 ? 'Tomorrow' : `in ${diff} days`;
+  if (status === 'today') return t('fu.today');
+  if (status === 'overdue') return diff === -1 ? t('fu.overdue1') : t('fu.overdueN', { n: -diff });
+  return diff === 1 ? t('fu.tomorrow') : t('fu.inN', { n: diff });
 }
 function followUpChip(c) {
   const status = followUpStatus(c);
   const date = c.nextFollowUp ? formatDate(c.nextFollowUp) : '';
-  return `<span class="fu-chip ${status}" title="${esc(date)}">${status === 'none' ? 'Not set' : esc(date)}${
+  return `<span class="fu-chip ${status}" title="${esc(date)}">${status === 'none' ? t('fu.notSet') : esc(date)}${
     status === 'overdue' || status === 'today' ? ' · ' + followUpText(c) : ''}</span>`;
 }
 
-// Fill a <select> from an array. `allLabel` adds an "All …" option for filters.
+// Fill a <select> from an array: the value stays English, the visible text
+// is translated. `allLabel` adds an "All …" option for filters. The current
+// choice is kept, so switching language doesn't reset the filters.
 function fillSelect(select, options, allLabel) {
-  select.innerHTML = (allLabel ? `<option value="">${allLabel}</option>` : '') +
-    options.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  const previous = select.value;
+  select.innerHTML = (allLabel ? `<option value="">${esc(allLabel)}</option>` : '') +
+    options.map(o => `<option value="${esc(o)}">${esc(label(o))}</option>`).join('');
+  if (previous && options.includes(previous)) select.value = previous;
+}
+function fillAllSelects() {
+  fillSelect($('#fArea'), AREAS, t('filter.allAreas'));
+  fillSelect($('#fStage'), STAGES, t('filter.allStages'));
+  fillSelect($('#fType'), TYPES, t('filter.allTypes'));
+  fillSelect(form.elements.type, TYPES);
+  fillSelect(form.elements.stage, STAGES);
+  fillSelect(form.elements.area, AREAS);
+  fillSelect(form.elements.language, LANGUAGES);
+  fillSelect(form.elements.source, SOURCES);
 }
 
 let toastTimer;
 function showToast(msg) {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  const toastEl = $('#toast');
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
 }
 
 /* One function redraws everything. Simple and safe: after ANY change
@@ -761,7 +999,7 @@ function renderAll() {
 // Switch between the three tabs
 function switchView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === name));
+  document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === name));
   window.scrollTo(0, 0);
 }
 
@@ -774,7 +1012,7 @@ function switchView(name) {
    ===================================================================== */
 function renderDashboard() {
   const today = todayStr();
-  $('#todayLabel').textContent = parseDateStr(today).toLocaleDateString('en-CA',
+  $('#todayLabel').textContent = parseDateStr(today).toLocaleDateString(locale(),
     { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
   const overdue = contacts.filter(c => followUpStatus(c) === 'overdue')
@@ -787,10 +1025,10 @@ function renderDashboard() {
 
   // Stat cards (clicking one jumps to the related view)
   $('#stats').innerHTML = `
-    <div class="panel stat" data-action="goto" data-view="contacts"><div class="stat-num">${contacts.length}</div><div class="stat-label">Total contacts</div></div>
-    <div class="panel stat" data-action="goto" data-view="pipeline"><div class="stat-num">${active.length}</div><div class="stat-label">Active deals (not completed)</div></div>
-    <div class="panel stat today"><div class="stat-num">${dueToday.length}</div><div class="stat-label">Follow-ups due today</div></div>
-    <div class="panel stat overdue"><div class="stat-num">${overdue.length}</div><div class="stat-label">Overdue follow-ups</div></div>`;
+    <div class="panel stat" data-action="goto" data-view="contacts"><div class="stat-num">${contacts.length}</div><div class="stat-label">${t('stat.total')}</div></div>
+    <div class="panel stat" data-action="goto" data-view="pipeline"><div class="stat-num">${active.length}</div><div class="stat-label">${t('stat.active')}</div></div>
+    <div class="panel stat today"><div class="stat-num">${dueToday.length}</div><div class="stat-label">${t('stat.today')}</div></div>
+    <div class="panel stat overdue"><div class="stat-num">${overdue.length}</div><div class="stat-label">${t('stat.overdue')}</div></div>`;
 
   $('#overdueCount').textContent = overdue.length;
   $('#overdueCount').hidden = overdue.length === 0;
@@ -798,15 +1036,15 @@ function renderDashboard() {
   $('#tabOverdue').textContent = overdue.length;
   $('#tabOverdue').hidden = overdue.length === 0;
 
-  $('#overdueList').innerHTML  = overdue.map(followUpRow).join('')  || '<div class="empty">Nothing overdue — nice work! 🎉</div>';
-  $('#todayList').innerHTML    = dueToday.map(followUpRow).join('') || '<div class="empty">No follow-ups due today.</div>';
-  $('#upcomingList').innerHTML = upcoming.map(followUpRow).join('') || '<div class="empty">Nothing scheduled this week.</div>';
+  $('#overdueList').innerHTML  = overdue.map(followUpRow).join('')  || `<div class="empty">${t('empty.overdue')}</div>`;
+  $('#todayList').innerHTML    = dueToday.map(followUpRow).join('') || `<div class="empty">${t('empty.today')}</div>`;
+  $('#upcomingList').innerHTML = upcoming.map(followUpRow).join('') || `<div class="empty">${t('empty.upcoming')}</div>`;
 
   // Count of contacts in each stage
   $('#snapshot').innerHTML = STAGES.map((s, i) => `
     <div class="snap-cell" style="border-top:3px solid ${STAGE_COLORS[i]}" data-action="goto" data-view="pipeline">
       <div class="snap-num">${contacts.filter(c => c.stage === s).length}</div>
-      <div class="snap-label">${s}</div>
+      <div class="snap-label">${esc(label(s))}</div>
     </div>`).join('');
 }
 
@@ -819,14 +1057,14 @@ function followUpRow(c) {
     <div class="fu-row ${status}" data-action="open" data-id="${c.id}">
       <div>
         <div class="fu-name">${esc(c.name)} ${typeBadge(c.type)}</div>
-        <div class="fu-meta">${esc(c.stage)} · ${esc(c.area)} · ${esc(c.language)} · ${esc(c.phone)}</div>
+        <div class="fu-meta">${esc(label(c.stage))} · ${esc(label(c.area))} · ${esc(c.language)} · ${esc(c.phone)}</div>
         <div class="fu-last">${last
-          ? `Last: ${esc(last.type)} (${formatDate(toDateStr(new Date(last.date)))}) — ${esc(truncate(last.note, 60))}`
-          : 'No activity logged yet'}</div>
+          ? `${t('fu.last')}${esc(activityLabel(last.type))} (${formatDate(toDateStr(new Date(last.date)))}) — ${esc(truncate(activityText(last), 60))}`
+          : t('fu.noActivity')}</div>
       </div>
       <div class="fu-side">
         <div class="fu-when">${followUpText(c)}</div>
-        ${tel ? `<a class="btn sm" href="tel:${esc(tel)}" data-action="noop">📞 Call</a>` : ''}
+        ${tel ? `<a class="btn sm" href="tel:${esc(tel)}" data-action="noop">${t('btn.call')}</a>` : ''}
       </div>
     </div>`;
 }
@@ -863,26 +1101,26 @@ function getFilteredContacts() {
 
 function renderContacts() {
   const list = getFilteredContacts();
-  $('#resultCount').textContent = `Showing ${list.length} of ${contacts.length} contacts`;
+  $('#resultCount').textContent = t('contacts.count', { n: list.length, total: contacts.length });
 
   if (!list.length) {
-    $('#contactRows').innerHTML = `<tr class="empty-row"><td colspan="9" class="empty">No contacts match your search / filters.</td></tr>`;
+    $('#contactRows').innerHTML = `<tr class="empty-row"><td colspan="9" class="empty">${t('contacts.none')}</td></tr>`;
     return;
   }
   // data-label is used by the mobile CSS to show a label next to each value
   $('#contactRows').innerHTML = list.map(c => `
     <tr data-action="open" data-id="${c.id}">
       <td class="name-cell"><div class="c-name">${esc(c.name)}</div><div class="c-sub">${esc(c.phone)} · ${esc(c.email)}</div></td>
-      <td data-label="Type">${typeBadge(c.type)}</td>
-      <td data-label="Stage">${stageBadge(c.stage)}</td>
-      <td data-label="Area">${esc(c.area)}</td>
-      <td data-label="Budget">${money(c.budget)}</td>
-      <td data-label="Language">${esc(c.language)}</td>
-      <td data-label="Source">${esc(c.source)}</td>
-      <td data-label="Next follow-up">${followUpChip(c)}</td>
+      <td data-label="${t('th.type')}">${typeBadge(c.type)}</td>
+      <td data-label="${t('th.stage')}">${stageBadge(c.stage)}</td>
+      <td data-label="${t('th.area')}">${esc(label(c.area))}</td>
+      <td data-label="${t('th.budget')}">${money(c.budget)}</td>
+      <td data-label="${t('th.language')}">${esc(c.language)}</td>
+      <td data-label="${t('th.source')}">${esc(label(c.source))}</td>
+      <td data-label="${t('th.followUp')}">${followUpChip(c)}</td>
       <td class="actions">
-        <button class="btn sm" data-action="edit" data-id="${c.id}">Edit</button>
-        <button class="btn sm danger" data-action="delete" data-id="${c.id}">Delete</button>
+        <button class="btn sm" data-action="edit" data-id="${c.id}">${t('btn.edit')}</button>
+        <button class="btn sm danger" data-action="delete" data-id="${c.id}">${t('btn.delete')}</button>
       </td>
     </tr>`).join('');
 }
@@ -908,11 +1146,11 @@ function renderPipeline() {
     return `
       <div class="column" data-stage="${esc(stage)}">
         <div class="col-head" style="--accent:${STAGE_COLORS[i]}">
-          <span>${esc(stage)}</span><span class="pill">${list.length}</span>
+          <span>${esc(label(stage))}</span><span class="pill">${list.length}</span>
         </div>
-        <div class="col-sum">${shortMoney(total)} total budget</div>
+        <div class="col-sum">${t('pipeline.total', { amount: shortMoney(total) })}</div>
         <div class="col-body">
-          ${list.map(pipelineCard).join('') || '<div class="col-empty">Drop cards here</div>'}
+          ${list.map(pipelineCard).join('') || `<div class="col-empty">${t('pipeline.drop')}</div>`}
         </div>
       </div>`;
   }).join('');
@@ -924,8 +1162,8 @@ function pipelineCard(c) {
     <div class="card ${status === 'overdue' ? 'is-overdue' : ''}" draggable="true" data-id="${c.id}" data-action="open">
       <div class="card-name">${esc(c.name)}</div>
       <div class="card-row">${typeBadge(c.type)}<span>${shortMoney(c.budget)}</span></div>
-      <div class="card-row"><span>📍 ${esc(c.area)}</span><span>${esc(c.language)}</span></div>
-      <div class="card-row"><span>Follow-up</span><span class="fu-chip ${status}">${followUpText(c)}</span></div>
+      <div class="card-row"><span>📍 ${esc(label(c.area))}</span><span>${esc(c.language)}</span></div>
+      <div class="card-row"><span>${t('card.followUp')}</span><span class="fu-chip ${status}">${followUpText(c)}</span></div>
     </div>`;
 }
 
@@ -977,11 +1215,9 @@ function setupDragAndDrop() {
 function moveToStage(id, newStage) {
   const c = getContact(id);
   if (!c || c.stage === newStage) return;
-  const oldStage = c.stage;
+  c.activities.push(stageActivity(c.stage, newStage));
   c.stage = newStage;
-  c.activities.push({ id: uid(), type: 'Stage', date: new Date().toISOString(),
-                      note: `Stage changed: ${oldStage} → ${newStage}` });
-  commit(`${c.name} moved to ${newStage}`);
+  commit(t('toast.moved', { name: c.name, stage: label(newStage) }));
 }
 
 
@@ -994,7 +1230,7 @@ const form = $('#contactForm');
 function openForm(id) {
   form.reset();
   const c = id ? getContact(id) : null;
-  $('#formTitle').textContent = c ? 'Edit contact' : 'New contact';
+  $('#formTitle').textContent = c ? t('form.edit') : t('form.new');
 
   if (c) {
     form.elements.contactId.value = c.id;
@@ -1017,26 +1253,22 @@ function saveForm() {
   data.budget = Number(data.budget) || 0;
 
   // Simple validation
-  if (!data.name) { showToast('Please enter a name'); form.elements.name.focus(); return; }
-  if (data.email && !form.elements.email.checkValidity()) { showToast('That email address looks wrong'); return; }
+  if (!data.name) { showToast(t('toast.needName')); form.elements.name.focus(); return; }
+  if (data.email && !form.elements.email.checkValidity()) { showToast(t('toast.badEmail')); return; }
 
   if (editingId) {
     // UPDATE: merge new values into the existing contact (keeps id, activities & createdAt)
     const c = getContact(editingId);
-    const oldStage = c.stage;
+    if (c.stage !== data.stage) c.activities.push(stageActivity(c.stage, data.stage));
     Object.assign(c, data);
-    if (oldStage !== c.stage) {
-      c.activities.push({ id: uid(), type: 'Stage', date: new Date().toISOString(),
-                          note: `Stage changed: ${oldStage} → ${c.stage}` });
-    }
     closeModal('#formModal');
-    commit('Contact updated');
+    commit(t('toast.updated'));
   } else {
     // CREATE: new object with a fresh id and an empty activity log
     const c = { ...data, id: uid(), createdAt: new Date().toISOString(), activities: [] };
     contacts.push(c);
     closeModal('#formModal');
-    commit('Contact added');
+    commit(t('toast.added'));
   }
 }
 
@@ -1044,10 +1276,10 @@ function deleteContact(id) {
   const c = getContact(id);
   if (!c) return;
   // Always confirm destructive actions — there is no "undo" here.
-  if (!confirm(`Delete ${c.name} and all their activity history?\nThis cannot be undone.`)) return;
+  if (!confirm(t('confirm.deleteContact', { name: c.name }))) return;
   contacts = contacts.filter(x => x.id !== id);
   if (currentDetailId === id) closeModal('#detailModal');
-  commit('Contact deleted');
+  commit(t('toast.deleted'));
 }
 
 
@@ -1082,35 +1314,35 @@ function renderDetail(id) {
 
     <div class="modal-body">
       <div class="info-grid">
-        <div><div class="info-label">Phone</div><div class="info-value">${tel ? `<a href="tel:${esc(tel)}">${esc(c.phone)}</a>` : '—'}</div></div>
-        <div><div class="info-label">Email</div><div class="info-value">${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '—'}</div></div>
-        <div><div class="info-label">Budget / price</div><div class="info-value">${money(c.budget)}</div></div>
-        <div><div class="info-label">Preferred area</div><div class="info-value">${esc(c.area)}</div></div>
-        <div><div class="info-label">Lead source</div><div class="info-value">${esc(c.source)}</div></div>
-        <div><div class="info-label">Added</div><div class="info-value">${c.createdAt ? formatDate(toDateStr(new Date(c.createdAt))) : '—'}</div></div>
+        <div><div class="info-label">${t('f.phone')}</div><div class="info-value">${tel ? `<a href="tel:${esc(tel)}">${esc(c.phone)}</a>` : '—'}</div></div>
+        <div><div class="info-label">${t('f.email')}</div><div class="info-value">${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '—'}</div></div>
+        <div><div class="info-label">${t('d.budget')}</div><div class="info-value">${money(c.budget)}</div></div>
+        <div><div class="info-label">${t('f.area')}</div><div class="info-value">${esc(label(c.area))}</div></div>
+        <div><div class="info-label">${t('f.source')}</div><div class="info-value">${esc(label(c.source))}</div></div>
+        <div><div class="info-label">${t('d.added')}</div><div class="info-value">${c.createdAt ? formatDate(toDateStr(new Date(c.createdAt))) : '—'}</div></div>
       </div>
       ${c.notes ? `<div class="notes-box">${esc(c.notes)}</div>` : ''}
 
       <div class="controls-row">
-        <label class="field">Pipeline stage
-          <select id="dStage">${STAGES.map(s => `<option ${s === c.stage ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+        <label class="field">${t('f.stage')}
+          <select id="dStage">${STAGES.map(s => `<option value="${esc(s)}" ${s === c.stage ? 'selected' : ''}>${esc(label(s))}</option>`).join('')}</select>
         </label>
-        <div class="field">Next follow-up · <span class="fu-chip ${followUpStatus(c)}">${followUpText(c)}</span>
-          <input type="date" id="dFollow" aria-label="Next follow-up date" value="${esc(c.nextFollowUp || '')}">
+        <div class="field">${t('d.followUp')} · <span class="fu-chip ${followUpStatus(c)}">${followUpText(c)}</span>
+          <input type="date" id="dFollow" aria-label="${t('d.followUp')}" value="${esc(c.nextFollowUp || '')}">
           <div class="quick-btns">
-            <button type="button" class="btn sm" data-action="fu-set" data-days="1">Tomorrow</button>
-            <button type="button" class="btn sm" data-action="fu-set" data-days="3">+3 days</button>
-            <button type="button" class="btn sm" data-action="fu-set" data-days="7">+1 week</button>
-            <button type="button" class="btn sm ghost" data-action="fu-set" data-days="">Clear</button>
+            <button type="button" class="btn sm" data-action="fu-set" data-days="1">${t('btn.tomorrow')}</button>
+            <button type="button" class="btn sm" data-action="fu-set" data-days="3">${t('btn.plus3')}</button>
+            <button type="button" class="btn sm" data-action="fu-set" data-days="7">${t('btn.plus7')}</button>
+            <button type="button" class="btn sm ghost" data-action="fu-set" data-days="">${t('btn.clear')}</button>
           </div>
         </div>
       </div>
 
-      <div class="section-title">Activity log (${c.activities.length})</div>
+      <div class="section-title">${t('d.activity', { n: c.activities.length })}</div>
       <form id="activityForm" class="activity-form">
-        <select id="aType" class="inline-input">${ACTIVITY_TYPES.map(t => `<option>${t}</option>`).join('')}</select>
-        <textarea id="aNote" class="inline-input" placeholder="What happened? e.g. 电话沟通，客户想周六看房" required></textarea>
-        <button type="submit" class="btn primary">Add</button>
+        <select id="aType" class="inline-input">${ACTIVITY_TYPES.map(type => `<option value="${type}">${esc(activityLabel(type))}</option>`).join('')}</select>
+        <textarea id="aNote" class="inline-input" placeholder="${esc(t('d.notePh'))}" required></textarea>
+        <button type="submit" class="btn primary">${t('btn.addAct')}</button>
       </form>
       <ul class="timeline">
         ${timeline.map(a => `
@@ -1118,20 +1350,20 @@ function renderDetail(id) {
             <div class="t-icon">${ACTIVITY_ICONS[a.type] || '•'}</div>
             <div class="t-main">
               <div class="t-head">
-                <span><span class="t-type">${esc(a.type)}</span> · ${formatDateTime(a.date)}</span>
-                <button type="button" class="t-del" data-action="del-activity" data-aid="${a.id}" title="Delete entry">✕</button>
+                <span><span class="t-type">${esc(activityLabel(a.type))}</span> · ${formatDateTime(a.date)}</span>
+                <button type="button" class="t-del" data-action="del-activity" data-aid="${a.id}" title="${t('d.deleteEntry')}">✕</button>
               </div>
-              <div class="t-note">${esc(a.note)}</div>
+              <div class="t-note">${esc(activityText(a))}</div>
             </div>
-          </li>`).join('') || '<li class="empty">No activity yet — log your first call or message above.</li>'}
+          </li>`).join('') || `<li class="empty">${t('d.noActivity')}</li>`}
       </ul>
     </div>
 
     <div class="modal-foot">
-      <button type="button" class="btn danger" data-action="delete" data-id="${c.id}">Delete</button>
+      <button type="button" class="btn danger" data-action="delete" data-id="${c.id}">${t('btn.delete')}</button>
       <span class="spacer"></span>
-      <button type="button" class="btn" data-action="edit" data-id="${c.id}">Edit details</button>
-      <button type="button" class="btn primary" data-action="close-modal">Done</button>
+      <button type="button" class="btn" data-action="edit" data-id="${c.id}">${t('btn.editDetails')}</button>
+      <button type="button" class="btn primary" data-action="close-modal">${t('btn.done')}</button>
     </div>`;
 }
 
@@ -1140,22 +1372,22 @@ function renderDetail(id) {
 function addActivity() {
   const c = getContact(currentDetailId);
   const note = $('#aNote').value.trim();
-  if (!note) { showToast('Write a short note first'); return; }
+  if (!note) { showToast(t('toast.writeNote')); return; }
   c.activities.push({ id: uid(), type: $('#aType').value, date: new Date().toISOString(), note });
-  commit('Activity logged');
+  commit(t('toast.logged'));
 }
 
 function deleteActivity(activityId) {
   const c = getContact(currentDetailId);
-  if (!confirm('Delete this activity entry?')) return;
+  if (!confirm(t('confirm.deleteEntry'))) return;
   c.activities = c.activities.filter(a => a.id !== activityId);
-  commit('Entry deleted');
+  commit(t('toast.entryDeleted'));
 }
 
 function setFollowUp(dateStr) {
   const c = getContact(currentDetailId);
   c.nextFollowUp = dateStr;
-  commit(dateStr ? `Follow-up set for ${formatDate(dateStr)}` : 'Follow-up cleared');
+  commit(dateStr ? t('toast.fuSet', { date: formatDate(dateStr) }) : t('toast.fuCleared'));
 }
 
 // --- Modal open/close helpers ---
@@ -1185,7 +1417,7 @@ function closeTopModal() {
      2. Excel needs a "BOM" (﻿) at the start of the file to know it is
         UTF-8 — without it, Chinese names show up as garbled characters.
    We export the CURRENTLY FILTERED list, so you can e.g. export only
-   Richmond buyers.
+   Richmond buyers. Headers and values follow the current language.
    ===================================================================== */
 function csvCell(value) {
   let s = String(value ?? '');
@@ -1196,15 +1428,14 @@ function csvCell(value) {
 
 function exportCSV() {
   const list = getFilteredContacts();
-  const headers = ['Name', 'Phone', 'Email', 'Type', 'Stage', 'Budget (CAD)', 'Preferred Area',
-                   'Language', 'Lead Source', 'Next Follow-up', 'Notes', 'Activities', 'Last Activity', 'Created'];
+  const headers = t('csv.headers');
   const rows = list.map(c => {
     const last = lastActivity(c);
     return [
-      c.name, c.phone, c.email, c.type, c.stage, c.budget || '', c.area, c.language, c.source,
-      c.nextFollowUp || '', c.notes,
+      c.name, c.phone, c.email, label(c.type), label(c.stage), c.budget || '', label(c.area), c.language,
+      label(c.source), c.nextFollowUp || '', c.notes,
       c.activities.length,
-      last ? `${toDateStr(new Date(last.date))} ${last.type}: ${last.note}` : '',
+      last ? `${toDateStr(new Date(last.date))} ${activityLabel(last.type)}: ${activityText(last)}` : '',
       c.createdAt ? toDateStr(new Date(c.createdAt)) : ''
     ];
   });
@@ -1221,7 +1452,7 @@ function exportCSV() {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  showToast(`Exported ${list.length} contact${list.length === 1 ? '' : 's'}`);
+  showToast(t('toast.exported', { n: list.length }));
 }
 
 
@@ -1250,6 +1481,7 @@ document.addEventListener('click', e => {
     case 'close-modal':  closeTopModal(); break;
     case 'fu-set':       setFollowUp(el.dataset.days === '' ? '' : addDays(Number(el.dataset.days))); break;
     case 'del-activity': deleteActivity(el.dataset.aid); break;
+    case 'toggle-lang':  setLanguage(lang === 'en' ? 'zh' : 'en'); break;
     case 'noop':         break;   // e.g. the "Call" link: let the browser handle it, don't open the row
   }
 });
@@ -1274,26 +1506,18 @@ $('#btnClear').addEventListener('click', () => {
 });
 $('#btnExport').addEventListener('click', exportCSV);
 $('#btnReset').addEventListener('click', () => {
-  if (!confirm('Replace ALL current data with the original 8 sample clients?')) return;
+  if (!confirm(t('confirm.reset'))) return;
   localStorage.removeItem(STORAGE_KEY);
   loadContacts();
   renderAll();
-  showToast('Sample data restored');
+  showToast(t('toast.restored'));
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTopModal(); });
 
 // ---- Start the app ----
 function init() {
-  // Build every dropdown from the constants in §1
-  fillSelect($('#fArea'), AREAS, 'All areas');
-  fillSelect($('#fStage'), STAGES, 'All stages');
-  fillSelect($('#fType'), TYPES, 'All types');
-  fillSelect(form.elements.type, TYPES);
-  fillSelect(form.elements.stage, STAGES);
-  fillSelect(form.elements.area, AREAS);
-  fillSelect(form.elements.language, LANGUAGES);
-  fillSelect(form.elements.source, SOURCES);
-
+  applyStaticText();     // put every fixed text in the chosen language
+  fillAllSelects();      // build every dropdown from the constants in §1
   loadContacts();
   setupDragAndDrop();
   renderAll();

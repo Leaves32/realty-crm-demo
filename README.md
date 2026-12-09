@@ -1,6 +1,6 @@
 # Realty Team CRM — Learning Demo
 
-**Live demo:** https://leaves32.github.io/realty-crm-demo/
+**Live demo:** https://leaves32.github.io/realty-crm-demo/ · **中文版:** https://leaves32.github.io/realty-crm-demo/?lang=zh
 
 A small CRM for a real-estate team, built to learn how CRMs like Lofty, BoldTrail and HubSpot are organised. It is one `index.html` file: plain HTML, CSS and JavaScript, with no framework and no server.
 
@@ -16,6 +16,7 @@ A small CRM for a real-estate team, built to learn how CRMs like Lofty, BoldTrai
 | **Follow-ups** | Set a next follow-up date. The dashboard lists overdue (red), due-today and next-7-days follow-ups |
 | **Search & filters** | Search by name, phone or email. Filter by area, stage and type |
 | **CSV export** | Export the filtered list to a CSV file that opens in Excel, including Chinese characters |
+| **English / 中文** | Switch the whole interface between English and Chinese with the button in the header. Add `?lang=zh` to the link to open it in Chinese |
 
 Data is saved in the browser's `localStorage`, so it survives a page refresh. Use **Reset sample data** at the bottom of the page to restore the 8 sample clients.
 
@@ -28,6 +29,7 @@ The code in `index.html` is commented section by section (§1–§11):
 - **Event delegation**: one click handler reads the `data-action` attribute on each button
 - **Drag & drop**: uses the HTML5 drag-and-drop API
 - **Mobile**: on narrow screens the table turns into stacked cards with CSS
+- **Translation**: a dictionary holds every interface text in both languages. Data is always stored in English (for example the stage `Showing`) and translated only for display (看房中)
 
 ## Run locally
 
